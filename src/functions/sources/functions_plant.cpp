@@ -5,12 +5,13 @@
 using namespace std;
 using namespace funcMain;
 using namespace funcFile;
+using namespace funcFile;
+namespace fs = std::filesystem;
 
 namespace funcPlant
 {
      void registrarQuadro(vector<Planta>& plantas, bool& registPlant)
      {
-          int op;
           Adubo novaAdubagem;
           Planta novoQuadro;
           Data novaData;
@@ -44,6 +45,17 @@ namespace funcPlant
                << clainUnderlineBar()
                << "Insira a quantidade de plantas neste quadro: ";
           cin >> novoQuadro.quantidade;
+
+          cout << endl
+               << clainUnderlineBar();
+          wcout << L"Selecione a foto do quadro na janela que será aberta..." << endl;
+
+          novoQuadro.imagem = selecionarECopiarImagem();
+
+if(novoQuadro.imagem.empty())
+{
+     wcout << L"Nenhuma foto selecionada. O quadro será registrado sem foto." << endl;
+}
   
           plantas.push_back(novoQuadro);
   
@@ -135,6 +147,7 @@ namespace funcPlant
                          << "[3] - Data de plantio: " << plantas[op1].fullData << endl
                          << "[4] - Quantidade plantada: " << plantas[op1].quantidade << endl
                          << "[5] - Adubagens feitas " << endl
+                         << "[6] - Foto do quadro: " << (plantas[op1].imagem.empty() ? "Sem foto" : "Foto registrada") << endl
                          << endl;
 
                     wcout << L"Escolha uma opção: ";
@@ -257,7 +270,7 @@ namespace funcPlant
                                         cout << "selecione uma das adubagens para editar:    "
                                              << "[1] - " << plantas[op1].adubagens[0].tipoDeAdubo << " - "
                                              << plantas[op1].adubagens[0].dataDeAdubagem << endl;
-                                        for(int i = 1; i < plantas[op1].qntAdubadas-1; i++)
+                                        for(int i = 1; i < plantas[op1].qntAdubadas; i++)
                                         {
                                              cout << "                                            "
                                                   << "[" << i+1 << "] - " << plantas[op1].adubagens[i].tipoDeAdubo << " - "
@@ -330,6 +343,33 @@ namespace funcPlant
                               }
                          break;
 
+                         case 6:
+                         {
+                              cout << "Alterando a foto do quadro " << plantas[op1].nome << endl
+                                   << endl;
+                              wcout << L"Selecione a nova foto na janela que será aberta..." << endl;
+
+                              string novaImagem = selecionarECopiarImagem();
+
+                              if(novaImagem.empty())
+                              {
+                                   wcout << endl
+                                         << L"Nenhuma foto selecionada. A foto atual foi mantida." << endl
+                                         << endl;
+                              }
+                              else
+                              {
+                                   apagarImagem(plantas[op1].imagem);
+                                   plantas[op1].imagem = novaImagem;
+                              
+                                   wcout << endl
+                                         << L"Foto atualizada com sucesso!" << endl
+                                         << endl;
+                              }
+                         }
+
+break;
+
                          default:
                               wcout << L"Opção inválida!" << endl
                                     << endl;
@@ -372,42 +412,54 @@ namespace funcPlant
                cout << "Selecione um dos quadros para registrar uma nova adubagem: " << endl
                     << endl;
 
-               for(int i = 0; i < numeroDeQuadros; i++)
-               {
-                    cout << i+1 << " -> " << plantas[i].nome << endl;
-               }
+               Planta::mostrarListaQuadros(plantas);
 
-               wcout << endl
+               wcout << "[0] - Cancelar" << endl
+                     << endl
                      << L"Selecione uma opção: ";
 
                cin >> op;
-               op--;
 
-               system("cls");
+               if(op == 0)
+               {
+                    cout << "Retornando..." << endl
+                         << endl;
+               }
+               else if(op < 0 || op > plantas.size())
+               {
+                    wcout << L"Opção inválida!" << endl
+                          << "Retornando..." << endl
+                          << endl;
+               }
+               else
+               {
+                    op--;
+                    system("cls");
 
-               cout << clainUnderlineBar()
-                    << "Registrando uma adubagem no quadro " << plantas[op].nome << endl
-                    << endl
-                    << "Selecione o tipo de adubo usado: ";
+                    cout << clainUnderlineBar()
+                         << "Registrando uma adubagem no quadro " << plantas[op].nome << endl
+                         << endl
+                         << "Selecione o tipo de adubo usado: ";
 
-               getline(cin >> ws, novaAdubagem.tipoDeAdubo);
+                    getline(cin >> ws, novaAdubagem.tipoDeAdubo);
 
-               cout << endl
-                    << "Selecione a data de adubagem " << endl
-                    << "Dia: ";
-               cin >> novaData.dia;
-               wcout << L"Mês: ";
-               cin >> novaData.mes;
-               cout << "Ano: ";
-               cin >> novaData.ano;
-     
-               dataConversor(novaAdubagem.dataDeAdubagem, novaData);
+                    cout << endl
+                         << "Selecione a data de adubagem " << endl
+                         << "Dia: ";
+                    cin >> novaData.dia;
+                    wcout << L"Mês: ";
+                    cin >> novaData.mes;
+                    cout << "Ano: ";
+                    cin >> novaData.ano;
+               
+                    dataConversor(novaAdubagem.dataDeAdubagem, novaData);
 
-               plantas[op].qntAdubadas += 1;
-               plantas[op].adubagens.push_back(novaAdubagem);
+                    plantas[op].qntAdubadas += 1;
+                    plantas[op].adubagens.push_back(novaAdubagem);
 
-               cout << endl
-                    << "Adubagem registrada com sucesso!" << endl;
+                    cout << endl
+                         << "Adubagem registrada com sucesso!" << endl;
+               }
           }
 
           pressEnter();
@@ -443,46 +495,63 @@ namespace funcPlant
                     << "Selecione um dos quadros registrados para exibir seus dados" << endl
                     << clainUnderlineBar();
 
-               for(int i = 0; i < numeroDeQuadros; i++)
-               {
-                    cout << i + 1 << " -> " << plantas[i].nome << endl;
-               }
-               cout << endl;
-              wcout << L"Escolha uma opção: ";
+               Planta::mostrarListaQuadros(plantas);
+
+               wcout << "[0] - Cancelar" << endl
+                     << endl
+                     << L"Escolha uma opção: ";
                cin >> op;
-               op--;
 
-               if(op < 0 || op >= numeroDeQuadros)
+               if(op == 0)
                {
-                    wcout << endl
-                    << L"Opção inválida!" << endl
-                    << "Retornando..." << endl
-                    << endl;
-                    pressEnter();
+                    cout << "retornando..." << endl
+                         << endl;
+               }
+               else if(op < 0 || op > plantas.size())
+               {
+                    wcout << L"Opção inválida!" << endl
+                          << "Retornando..." << endl
+                          << endl;
+               }
+               else
+               {
+                    op--;
                     system("cls");
-                    return;
-               }
 
-               system("cls");
+                    cout << clainUnderlineBar()
+                         << "Nome do quadro: " << plantas[op].nome << endl
+                         << "Tipo de planta: " << plantas[op].tipo << endl
+                         << "Data de plantio: " << plantas[op].fullData << endl
+                         << "Quantidade plantada: " << plantas[op].quantidade << endl
+                         << "Adubagens feitas: " << plantas[op].qntAdubadas << endl;
 
-               cout << clainUnderlineBar()
-                    << "Nome do quadro: " << plantas[op].nome << endl
-                    << "Tipo de planta: " << plantas[op].tipo << endl
-                    << "Data de plantio: " << plantas[op].fullData << endl
-                    << "Quantidade plantada: " << plantas[op].quantidade << endl
-                    << "Adubagens feitas: " << plantas[op].qntAdubadas << endl;
-
-               if(plantas[op].qntAdubadas != 0)
-               {              
-                    for(int i = 0; i < plantas[op].qntAdubadas; i++)
-                    {
-                         cout << "Adubagem " << i+1 << " -> Adubo usado: " << plantas[op].adubagens[i].tipoDeAdubo 
-                              << ", Data: " << plantas[op].adubagens[i].dataDeAdubagem << endl;
+                    if(plantas[op].qntAdubadas != 0)
+                    {              
+                         for(int i = 0; i < plantas[op].qntAdubadas; i++)
+                         {
+                              cout << "Adubagem " << i+1 << " -> Adubo usado: " << plantas[op].adubagens[i].tipoDeAdubo 
+                                   << ", Data: " << plantas[op].adubagens[i].dataDeAdubagem << endl;
+                         }
                     }
+                    
+                    if(!plantas[op].imagem.empty())
+                    {
+                         if(!abrirImagem(plantas[op].imagem))
+                         {
+                              wcout << endl
+                                    << L"Não foi possível abrir a foto deste quadro." << endl
+                                    << endl;
+                         }
+                    }
+                    else
+                    {    
+                         wcout << endl
+                               << L"Este quadro não possui foto." << endl
+                               << endl;
+                    }
+
+                    cout << clainUnderlineBar();
                }
-
-               cout << clainUnderlineBar();
-
                pressEnter();
           }  
 
@@ -534,14 +603,10 @@ namespace funcPlant
                     if(op2 == 1)
                     {
                          string quadroDelNome = plantas[op1].nome;
+                         apagarImagem(plantas[op1].imagem);
                          plantas.erase(plantas.begin() + op1);
                          salvarQuadro(plantas, registPlant, numeroDeQuadros);
-                         numeroDeQuadros --;
 
-                         if(numeroDeQuadros == 0)
-                         {
-                              registPlant = false;
-                         }
 
                          system("cls");
 

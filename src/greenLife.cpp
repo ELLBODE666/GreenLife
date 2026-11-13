@@ -201,7 +201,52 @@ int main(int argc, const char* argv[])
             break;
 
             case 4:
-                
+                system("cls");
+
+                while (opcao != 0)
+                {
+                    wcout << "__________________________________________________________Menu__________________________________________________________" << endl
+                          << endl
+                          << "                                       [1] - Ver lista de viveiros                                                      " << endl
+                          << "                                       [2] - Mostrar registros canteiros                                                  " << endl
+                          << "                                       [3] - Editar canteiros                                             " << endl
+                          << "                                       [4] - Registrar um novo canteiro                                                   " << endl
+                         << L"                                       [5] - Excluír um canteiro                                               " << endl              
+                          << "                                       [0] - Retornar para Menu principal                                                " << endl
+                          << endl
+                         << L"Escolha uma opção: ";
+
+                    cin >> opcao;
+
+                    switch(opcao)
+                    {
+                        case 1:
+                        break;
+
+                        case 2:
+                        break;
+
+                        case 3:
+                        break;
+
+                        case 4:
+                        break;
+
+                        case 5:
+                        break;
+
+                        case 0:
+                            system("cls");
+                        break;
+
+                        default:
+                            system("cls");
+                            wcout << L"Opção inválida!" << endl
+                                  << endl;
+                            funcMain::pressEnter();
+                        break;
+                    }    
+                }
 
             break; 
                 

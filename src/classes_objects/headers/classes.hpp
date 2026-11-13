@@ -20,13 +20,35 @@ class Planta
     public:
         string nome;
         string tipo; 
-        string fullData; 
+        string fullData;
+        string imagem;
         int quantidade = 0; 
         int qntAdubadas = 0; 
         vector <Adubo> adubagens;
 
         void mostrarQuadro() const;
         static void mostrarListaQuadros(vector<Planta>&);
+};
+
+class Canteiro
+{
+    public:
+        string nome;
+        string tipo;
+        string fullData;
+        int qntd;
+        int qntAdubadas;
+        vector <Adubo> adubagens;
+
+        void mostrarCanteiro() const;
+        static void mostrarListaCanteiros(vector<Canteiro>&);
+};
+
+class Viveiro
+{
+    public:
+        string nome;
+        vector<Canteiro> canteiros;
 };
 
 class Venda

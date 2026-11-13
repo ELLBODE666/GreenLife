@@ -64,7 +64,6 @@ namespace funcClient
 
     void registrarCliente(vector<Cliente>& clientes, bool& regist, int& numeroDeClientes)
     {
-        int op;
         int novoDDD;
         int novoNumero;
         Cliente novoCliente("","");
@@ -75,7 +74,12 @@ namespace funcClient
              << "Digite o nome do cliente (Ou digite '0' para cancelar): ";
             getline(cin >> ws, novoCliente.nome);
         
-        if(novoCliente.nome != "0")
+        if(novoCliente.nome == "0")
+        {
+            cout << "Cancelando..." << endl
+                 << endl;
+        }
+        else
         {
             while(true)
             {
@@ -204,7 +208,7 @@ namespace funcClient
                     cout << "Editando o nome do cliente " << clientes[op1].nome << endl
                          << endl
                          << "Insira um novo nome: ";
-                    cin >> clientes[op1].nome;
+                    getline(cin >> ws, clientes[op1].nome);
 
                     system("cls");
 
@@ -260,7 +264,7 @@ namespace funcClient
         if(!registClient)
         {
             cout << clainUnderlineBar()
-                 << L"Nenhum registro de clientes foi encontrado!" << endl
+                 << "Nenhum registro de clientes foi encontrado!" << endl
                  << endl;
         }
         else

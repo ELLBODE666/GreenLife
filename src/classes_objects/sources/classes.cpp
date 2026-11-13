@@ -16,13 +16,43 @@ void Planta::mostrarListaQuadros(vector<Planta>& plantas)
 }
 
 
+void Canteiro::mostrarCanteiro() const
+{
+    cout << "Nome: " << nome << endl;
+}
+
+
+void Canteiro::mostrarListaCanteiros(vector<Canteiro>& canteiros)
+{
+    for(int i = 0; i < canteiros.size(); i++)
+    {
+        cout << "[" << i+1 << "] - ";
+        canteiros[i].mostrarCanteiro();
+    }
+}
+
+
 double Venda::aplicarDesconto()
 {
     this->desconto = 0; // Reseta o desconto caso esteja na função de edição de dados da venda.
-    cout << "Insira o desconto dado na venda: R$";
-    cin >> this->desconto;
+
+    while(true)
+    {
+        cout << "Insira o desconto dado na venda: R$";
+        cin >> this->desconto;
+
+        if(this->desconto >= 0 && this->desconto <= this->valorGeral)
+        {
+            break;
+        }
+
+        wcout << L"O valor do desconto não pode ser maior que o valor total da venda!" << endl
+              << endl;
+        
+    }
+
     this->valorGeral -= this->desconto;
-return this->valorGeral;
+    return valorGeral;
 }
 
 

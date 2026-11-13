@@ -17,11 +17,103 @@ namespace funcFile
     }
 
 
+    fs::path verificarPastaImagens()
+    {
+        return fs::current_path().parent_path() / "data" / "images";
+    }
+
+
+    string selecionarECopiarImagem()
+    {
+        wchar_t caminho[MAX_PATH] = L"";
+
+        OPENFILENAMEW ofn;
+        ZeroMemory(&ofn, sizeof(ofn));
+    
+        ofn.lStructSize = sizeof(ofn);
+        ofn.hwndOwner   = GetForegroundWindow();
+        ofn.lpstrFilter = L"Imagens\0*.jpg;*.jpeg;*.png;*.bmp;*.gif\0Todos os arquivos\0*.*\0";
+        ofn.lpstrFile   = caminho;
+        ofn.nMaxFile    = MAX_PATH;
+        ofn.lpstrTitle  = L"Selecione a foto do quadro";
+        ofn.Flags       = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
+    
+        if(!GetOpenFileNameW(&ofn))
+        {
+             return "";
+        }
+        
+        fs::path origem(caminho);
+        
+        error_code ec;
+        fs::path pasta = verificarPastaImagens();
+        
+        fs::create_directories(pasta, ec);
+        
+        char marca[32];
+        time_t agora = time(nullptr);
+        strftime(marca, sizeof(marca), "%Y%m%d_%H%M%S", localtime(&agora));
+        
+        string extensao = origem.extension().string();
+        string nome = string("quadro_") + marca + extensao;
+        
+        int contador = 1;
+        while(fs::exists(pasta / nome, ec))
+        {
+             nome = string("quadro_") + marca + "_" + to_string(contador) + extensao;
+             contador++;
+        }
+        
+        fs::copy_file(origem, pasta / nome, ec);
+        if(ec)
+        {
+             return "";
+        }
+        
+        return nome;
+    }
+
+
+    bool abrirImagem(const string& nomeArquivo)
+    {
+        if(nomeArquivo.empty())
+        {
+             return false;
+        }
+        error_code ec;
+        fs::path caminho = verificarPastaImagens() / nomeArquivo;
+        if(!fs::exists(caminho, ec))
+        {
+             return false;
+        }
+        HINSTANCE resultado = ShellExecuteW(nullptr, L"open", caminho.wstring().c_str(),
+                                            nullptr, nullptr, SW_SHOWNORMAL);
+        return reinterpret_cast<INT_PTR>(resultado) > 32;
+    }
+
+
+    void apagarImagem(const string& nomeArquivo)
+    {
+        if(nomeArquivo.empty())
+        {
+             return;
+        }
+        error_code ec;
+        fs::remove(verificarPastaImagens() / nomeArquivo, ec);
+    }
+
+
     void salvarQuadro(vector<Planta>& plantas, bool& regist, int& numeroDeQuadros)
     {
         verificarPastaData();
 
         numeroDeQuadros = plantas.size();
+
+        if(plantas.empty())
+        {
+            registPlant = false;
+        }
+
         ofstream outfile("../data/plants_data.txt");
 
         if(outfile.is_open())
@@ -44,7 +136,7 @@ namespace funcFile
                     outfile << plantas[i].adubagens[j].dataDeAdubagem << endl;
                 }
                 
-                outfile << endl;
+                outfile << plantas[i].imagem << endl;
             }
             outfile.close();
         }
@@ -86,8 +178,8 @@ namespace funcFile
                     novoQuadro.adubagens.push_back(adubo);
                 }
 
+                getline(infile, novoQuadro.imagem);
                 plantas.push_back(novoQuadro);
-                getline(infile, linhaVazia);
 
                 if (i > numeroDeQuadros - 1)
                 {

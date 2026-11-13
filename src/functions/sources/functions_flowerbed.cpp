@@ -4,4 +4,7 @@
 
 using namespace funcMain;
 using namespace funcFile;
-using namespace funcFlowerbed;
+
+namespace funcFlowerbed
+{
+}

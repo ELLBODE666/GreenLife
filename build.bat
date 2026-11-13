@@ -9,7 +9,8 @@ if not exist dist mkdir dist
 @g++ -std=c++17 -w -o dist/GreenLife.exe ^
 src/*.cpp ^
 src/classes_objects/sources/*.cpp ^
-src/functions/sources/*.cpp
+src/functions/sources/*.cpp ^
+-lcomdlg32
 
 if %errorlevel% neq 0 (
     echo Erro na compilacao!

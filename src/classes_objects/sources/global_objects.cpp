@@ -2,6 +2,7 @@
 
 bool rec = false;
 bool registPlant = false;
+bool registFlowerbed = false;
 bool registClient = false;
 bool registSell = false;
 int numeroDeQuadros = 0;

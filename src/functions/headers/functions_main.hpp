@@ -2,23 +2,18 @@
 #define FUNCTIONS_MAIN_HPP
 
 #include <iostream>
-#include <string>
-#include <vector>
-#include <fstream>
-#include <locale>
 
-#include "../../classes_objects/headers/global_objects.hpp"
-#include "../../classes_objects/headers/classes.hpp"
+#include "../../structs/structs.hpp"
 
 namespace funcMain
 {
-    string clainUnderlineBar();
+    std::string clainUnderlineBar();
 
-    string pressEnter();
+    std::string pressEnter();
 
-    void dataConversor(string&, Data);
+    void dataConversor(std::string&, Data);
 
-    void contactConversor(string&, int, int);
+    void contactConversor(std::string&, int, int);
 }
 
 #endif

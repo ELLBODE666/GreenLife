@@ -1,4 +1,3 @@
-#include "../../classes_objects/headers/classes.hpp"
 #include "../headers/functions_client.hpp"
 #include "../headers/functions_main.hpp"
 #include "../headers/functions_load.hpp"
@@ -118,8 +117,7 @@ namespace funcClient
     }
 
 
-    void editarRegistroCliente(vector<Cliente>& clientes, bool& RegistClient, int& numeroDeClientes,
-                          void(registrarCliente)(vector<Cliente>&, bool&, int&))
+    void editarRegistroCliente(vector<Cliente>& clientes, bool& RegistClient, int& numeroDeClientes)
     {   
         int op1, op2, novoDDD, novoNumero;
 

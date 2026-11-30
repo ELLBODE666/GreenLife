@@ -5,7 +5,6 @@
 using namespace std;
 using namespace funcMain;
 using namespace funcFile;
-using namespace funcFile;
 namespace fs = std::filesystem;
 
 namespace funcPlant
@@ -113,9 +112,9 @@ if(novoQuadro.imagem.empty())
 
                Planta::mostrarListaQuadros(plantas);
 
-               wcout << "[0] - Cancelar" << endl
-                     << endl
-                     << L"Escolha uma opção: ";
+               cout << "[0] - Cancelar" << endl
+                     << clainUnderlineBar();
+               wcout << L"Escolha uma opção: ";
                cin >> op1;
 
                if(op1 == 0)

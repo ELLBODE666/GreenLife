@@ -1,5 +1,4 @@
 #include "../headers/functions_main.hpp"
-
 using namespace std;
 
 namespace funcMain

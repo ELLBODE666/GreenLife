@@ -1,25 +1,16 @@
-#include <iostream>
-#include <string>
-#include <vector>
-#include <fstream>
-#include <locale>
-#include <limits>
-
 using namespace std;
-
-#include "classes_objects/headers/global_objects.hpp"
-#include "classes_objects/headers/classes.hpp"
 
 #include "functions/headers/functions_main.hpp"
 #include "functions/headers/functions_load.hpp"
-
 #include "functions/headers/functions_plant.hpp"
+#include "functions/headers/functions_flowerbed.hpp"
 #include "functions/headers/functions_client.hpp"
 #include "functions/headers/functions_sell.hpp"
 
 int main(int argc, const char* argv[])
 {
     vector<Planta> plantas;
+    vector<Viveiro> viveiros;
     vector<Cliente> clientes;
 
     int opcao;
@@ -127,7 +118,7 @@ int main(int argc, const char* argv[])
                         break;
 
                         case 2:
-                            funcClient::editarRegistroCliente(clientes, registClient, numeroDeClientes, funcClient::registrarCliente);
+                            funcClient::editarRegistroCliente(clientes, registClient, numeroDeClientes);
                         break;
 
                         case 3:
@@ -205,34 +196,49 @@ int main(int argc, const char* argv[])
 
                 while (opcao != 0)
                 {
-                    wcout << "__________________________________________________________Menu__________________________________________________________" << endl
+                    wcout << "__________________________________________________________Menu__________________________________________________________  " << endl
                           << endl
-                          << "                                       [1] - Ver lista de viveiros                                                      " << endl
-                          << "                                       [2] - Mostrar registros canteiros                                                  " << endl
-                          << "                                       [3] - Editar canteiros                                             " << endl
+                          << "                                       [1] - Ver lista de viveiros                                                        " << endl
+                          << "                                       [2] - Mostrar registros de canteiros                                                  " << endl
+                          << "                                       [3] - Editar viveiros ou canteiros                                                             " << endl
                           << "                                       [4] - Registrar um novo canteiro                                                   " << endl
-                         << L"                                       [5] - Excluír um canteiro                                               " << endl              
-                          << "                                       [0] - Retornar para Menu principal                                                " << endl
+                          << "                                       [5] - Registrar adubagem a um canteiro                                             " << endl
+                         << L"                                       [6] - Excluír um canteiro                                                          " << endl
+                         << L"                                       [7] - Excluír um viveiro                                                           " << endl              
+                          << "                                       [0] - Retornar para Menu principal                                                 " << endl
                           << endl
-                         << L"Escolha uma opção: ";
+                          << L"Escolha uma opção: ";
 
                     cin >> opcao;
 
                     switch(opcao)
                     {
                         case 1:
+                            funcFlowerbed::mostrarViveiros(viveiros, registNursery, numeroDeViveiros, funcFlowerbed::registrarViveiro);
                         break;
 
                         case 2:
+                            funcFlowerbed::mostrarCanteiros(viveiros, registNursery, registFlowerbed, funcFlowerbed::registrarViveiro, funcFlowerbed::registrarCanteiro);
                         break;
 
                         case 3:
+                            funcFlowerbed::editarCanteiro(viveiros, registNursery, registFlowerbed);
                         break;
 
                         case 4:
+                            funcFlowerbed::registrarCanteiro(viveiros, registNursery, registFlowerbed);
                         break;
 
                         case 5:
+                            funcFlowerbed::registrarAdubagem(viveiros, registNursery, registFlowerbed);
+                        break;
+
+                        case 6:
+                            funcFlowerbed::excluirCanteiro(viveiros, registNursery, registFlowerbed);
+                        break;
+
+                        case 7:
+                            funcFlowerbed::excluirViveiro(viveiros, registNursery, registFlowerbed, numeroDeViveiros);
                         break;
 
                         case 0:

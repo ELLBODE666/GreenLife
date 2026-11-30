@@ -8,17 +8,14 @@
 #include <shellapi.h>
 #include <ctime>
 
-#include <iostream>
-#include <string>
-#include <vector>
 #include <fstream>
-#include <locale>
 #include <filesystem>
 
-#include "../../classes_objects/headers/global_objects.hpp"
-#include "../../classes_objects/headers/classes.hpp"
+#include "../../classes_objects/headers/Planta.hpp"
+#include "../../classes_objects/headers/Cliente.hpp"
 
-namespace fs = filesystem;
+
+namespace fs = std::filesystem;
 
 namespace funcFile
 {
@@ -26,23 +23,23 @@ namespace funcFile
 
     fs::path verificarPastaImagens();
 
-    string selecionarECopiarImagem();
+    std::string selecionarECopiarImagem();
 
-    bool abrirImagem(const string&);
+    bool abrirImagem(const std::string&);
 
-    void apagarImagem(const string&);
+    void apagarImagem(const std::string&);
 
-    void salvarQuadro(vector<Planta>&, bool&, int&);
+    void salvarQuadro(std::vector<Planta>&, bool&, int&);
 
-    void carregarQuadro(vector<Planta>&, bool&, int&);
+    void carregarQuadro(std::vector<Planta>&, bool&, int&);
 
-    void salvarListaClientes(vector<Cliente>&, bool&, int&);
+    void salvarListaClientes(std::vector<Cliente>&, bool&, int&);
 
-    void salvarVendas(vector<Cliente>&, bool&, bool&);
+    void salvarVendas(std::vector<Cliente>&, bool&, bool&);
 
-    void carregarListaClientes(vector<Cliente>&, bool&, int&);
+    void carregarListaClientes(std::vector<Cliente>&, bool&, int&);
 
-    void carregarVendas(vector<Cliente>&, bool&, bool&);
+    void carregarVendas(std::vector<Cliente>&, bool&, bool&);
 }
 
 #endif

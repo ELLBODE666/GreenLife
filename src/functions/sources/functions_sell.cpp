@@ -1,7 +1,7 @@
 #include "../headers/functions_sell.hpp"
 #include "../headers/functions_main.hpp"
-#include "../headers/functions_client.hpp"
 #include "../headers/functions_load.hpp"
+#include "../headers/functions_client.hpp"
 
 using namespace std;
 using namespace funcMain;
@@ -729,7 +729,7 @@ namespace funcSell
     }
 
     
-    void ExcluirVenda(vector<Cliente>& clientes, bool& registClient, bool& registSell, int& numeroDeQuadros,
+    void ExcluirVenda(vector<Cliente>& clientes, bool& registClient, bool& registSell, int& numeroDeClientes,
                       void(registrarCliente)(vector<Cliente>&, bool&, int&),
                       void(registrarVenda)(vector<Cliente>&, bool&, bool&, int&, void(registrarCliente)(vector<Cliente>&, bool&, int&)))
     {

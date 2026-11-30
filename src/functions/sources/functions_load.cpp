@@ -1,5 +1,4 @@
 #include "../headers/functions_load.hpp"
-
 using namespace std;
 namespace fs = filesystem;
 

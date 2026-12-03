@@ -3,23 +3,15 @@
 
 #include "../../classes_objects/headers/Cliente.hpp"
 
-namespace funcSell
+namespace funcVenda
 {
-    void mostrarVendas(std::vector<Cliente>&, int&, bool&, bool&,
-                       void(std::vector<Cliente>&, bool&, int&),
-                       void(std::vector<Cliente>&, bool&, bool&, int&, void(std::vector<Cliente>&, bool&, int&)));
-  
-    void editarRegistroVenda(std::vector<Cliente>&, int&, bool&, bool&,
-                             void(std::vector<Cliente>&, bool&, int&),
-                             void(std::vector<Cliente>&, bool&, bool&, int&, void(std::vector<Cliente>&, bool&, int&)));
-  
-    void RegistrarVenda(std::vector<Cliente>&, bool&, bool&, int&,
-                        void(std::vector<Cliente>&, bool&, int&));
- 
-    void ExcluirVenda(std::vector<Cliente>&, bool&, bool&, int&,
-                      void(std::vector<Cliente>&, bool&, int&),
-                      void(std::vector<Cliente>&, bool&, bool&, int&, void(std::vector<Cliente>&, bool&, int&)));
+    void mostrarVendas(std::vector<Cliente>&);
 
+    void editarRegistroVenda(std::vector<Cliente>&);
+
+    void registrarVenda(std::vector<Cliente>&);
+
+    void excluirVenda(std::vector<Cliente>&);
 }
 
 #endif

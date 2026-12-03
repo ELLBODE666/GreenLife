@@ -8,14 +8,12 @@ class Viveiro
     public:
         std::string nome;
         std::vector <Canteiro> canteiros;
-        int numeroDeCanteiros;
 
-        Viveiro(std::string nm = "nome", int ndc = 0) : nome(nm), numeroDeCanteiros(ndc) {}
+        Viveiro(std::string nm = "nome") : nome(nm) {}
 
         void mostrarViveiro() const;
         static void mostrarListaViveiros(const std::vector<Viveiro>&);
-        static bool checarViveiros(const std::vector<Viveiro>*);
-        static bool checarCanteiros(const std::vector<Viveiro>*);
+        static bool checarCanteiros(const std::vector<Viveiro>&);
 };
 
 #endif

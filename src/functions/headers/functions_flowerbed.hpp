@@ -1,34 +1,25 @@
 #ifndef FUNCTIONS_FLOWERBED_HPP
 #define FUNCTIONS_FLOWERBED_HPP
 
-#include <iostream>
-#include <string>
-#include <vector>
-#include <fstream>
-#include <locale>
-
 #include "../../classes_objects/headers/Viveiro.hpp"
 
-namespace funcFlowerbed
+namespace funcCanteiro
 {
-    void mostrarViveiros(std::vector<Viveiro>&, bool&, int&,
-                         void(std::vector<Viveiro>&, bool&, int&));
+    void mostrarViveiros(std::vector<Viveiro>&);
 
-    void mostrarCanteiros(std::vector<Viveiro>&, bool&, bool&,
-                          void(std::vector<Viveiro>&, bool&, int&),
-                          void(std::vector<Viveiro>&, bool&, bool&));
+    void mostrarCanteiros(std::vector<Viveiro>&);
 
-    void editarCanteiro(std::vector<Viveiro>&, bool&, bool&);
+    void editarCanteiro(std::vector<Viveiro>&);
 
-    void registrarViveiro(std::vector<Viveiro>&, bool&, int&);
+    void registrarViveiro(std::vector<Viveiro>&);
 
-    void registrarCanteiro(std::vector<Viveiro>&, bool&, bool&);
+    void registrarCanteiro(std::vector<Viveiro>&);
 
-    void registrarAdubagem(std::vector<Viveiro>&, bool&, bool&);
+    void registrarAdubagem(std::vector<Viveiro>&);
 
-    void excluirCanteiro(std::vector<Viveiro>&, bool&, bool&);
+    void excluirCanteiro(std::vector<Viveiro>&);
 
-    void excluirViveiro(std::vector<Viveiro>&, bool&, bool&, int&);
+    void excluirViveiro(std::vector<Viveiro>&);
 }
 
 #endif

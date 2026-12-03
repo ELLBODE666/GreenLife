@@ -3,17 +3,17 @@
 
 #include "../../classes_objects/headers/Planta.hpp"
 
-namespace funcPlant
+namespace funcQuadro
 {
-     void registrarQuadro(std::vector<Planta>&, bool&);
+    void registrarQuadro(std::vector<Planta>&);
 
-     void editarQuadro(std::vector<Planta>&, bool&, int);
-     
-     void registrarAdubagem(std::vector<Planta>&, bool&, int);
-     
-     void mostrarQuadro(std::vector<Planta>&, bool&, int);
+    void editarQuadro(std::vector<Planta>&);
 
-     void excluirQuadro(std::vector<Planta>&, int&, bool&);
+    void registrarAdubagem(std::vector<Planta>&);
+
+    void mostrarQuadro(std::vector<Planta>&);
+
+    void excluirQuadro(std::vector<Planta>&);
 }
 
 #endif

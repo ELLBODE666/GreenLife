@@ -7,34 +7,26 @@ void Cliente::mostrarCliente() const
 }
 
 
-void Cliente::mostrarListaClientes(vector<Cliente>& clientes)
-{       
+void Cliente::mostrarListaClientes(const vector<Cliente>& clientes)
+{
     for(int i = 0; i < clientes.size(); i++)
     {
         cout << "[" << i+1 << "] - ";
         clientes[i].mostrarCliente();
+        cout << endl;
     }
-};
+}
 
 
-bool Cliente::verificarVendas(vector<Cliente>& clientes)
+bool Cliente::verificarVendas(const vector<Cliente>& clientes)
 {
-    if (clientes.empty())
-    {
-        registSell = false;
-        registClient = false;
-        return false;
-    }
-
     for(const auto& cliente : clientes)
     {
-        if(cliente.numVendas > 0)
+        if(!cliente.vendas.empty())
         {
-            registSell = true;
             return true;
         }
     }
 
-    registSell = false;
     return false;
 }

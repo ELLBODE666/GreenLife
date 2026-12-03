@@ -1,23 +1,15 @@
 #ifndef FUNCTIONS_LOAD_HPP
 #define FUNCTIONS_LOAD_HPP
 
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#include <commdlg.h>
-#include <shellapi.h>
-#include <ctime>
-
-#include <fstream>
 #include <filesystem>
 
 #include "../../classes_objects/headers/Planta.hpp"
+#include "../../classes_objects/headers/Viveiro.hpp"
 #include "../../classes_objects/headers/Cliente.hpp"
-
 
 namespace fs = std::filesystem;
 
-namespace funcFile
+namespace funcArquivo
 {
     void verificarPastaData();
 
@@ -29,17 +21,21 @@ namespace funcFile
 
     void apagarImagem(const std::string&);
 
-    void salvarQuadro(std::vector<Planta>&, bool&, int&);
+    void salvarQuadro(const std::vector<Planta>&);
 
-    void carregarQuadro(std::vector<Planta>&, bool&, int&);
+    void carregarQuadro(std::vector<Planta>&);
 
-    void salvarListaClientes(std::vector<Cliente>&, bool&, int&);
+    void salvarViveiros(const std::vector<Viveiro>&);
 
-    void salvarVendas(std::vector<Cliente>&, bool&, bool&);
+    void carregarViveiros(std::vector<Viveiro>&);
 
-    void carregarListaClientes(std::vector<Cliente>&, bool&, int&);
+    void salvarListaClientes(const std::vector<Cliente>&);
 
-    void carregarVendas(std::vector<Cliente>&, bool&, bool&);
+    void salvarVendas(const std::vector<Cliente>&);
+
+    void carregarListaClientes(std::vector<Cliente>&);
+
+    void carregarVendas(std::vector<Cliente>&);
 }
 
 #endif

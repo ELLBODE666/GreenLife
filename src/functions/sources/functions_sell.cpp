@@ -4,913 +4,437 @@
 #include "../headers/functions_client.hpp"
 
 using namespace std;
-using namespace funcMain;
-using namespace funcClient;
-using namespace funcFile;
+using namespace funcPrincipal;
+using namespace funcCliente;
+using namespace funcArquivo;
 
-namespace funcSell
+namespace funcVenda
 {
-    void mostrarVendas(vector<Cliente>& clientes, int& numeroDeClientes, bool& RegistClient, bool& registSell,
-                       void(registrarCliente)(vector<Cliente>&, bool&, int&),
-                       void(registrarVenda)(vector<Cliente>&, bool&, bool&, int&, void(registrarCliente)(vector<Cliente>&, bool&, int&)))
+    static bool existemVendas(vector<Cliente>& clientes)
     {
-        int op1, op2;
-        bool registrosConcluidos = RegistClient && registSell;
+        system("cls");
+
+        if(clientes.empty())
+        {
+            if(perguntarNovoCliente(clientes))
+            {
+                registrarVenda(clientes);
+            }
+
+            return false;
+        }
+        else if(!Cliente::verificarVendas(clientes))
+        {
+            cout << "Nenhum registro de vendas encontrado. Deseja registrar uma nova venda?" << endl;
+
+            if(confirmar())
+            {
+                registrarVenda(clientes);
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+
+    static bool escolherVenda(vector<Cliente>& clientes, int& ind1, int& ind2, const wstring& acao)
+    {
+        cout << barraSublinhada();
+        wcout << L"Selecione um cliente para " << acao << endl;
+        cout << barraSublinhada();
+
+        Cliente::mostrarListaClientes(clientes);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind1);
+
+        if(!validarIndice(ind1, clientes.size()))
+        {
+            return false;
+        }
+        else if(clientes[ind1].vendas.empty())
+        {
+            system("cls");
+
+            wcout << L"O cliente selecionado não tem registro de vendas." << endl;
+            retornando();
+            return false;
+        }
 
         system("cls");
 
-        if(RegistClient == false)
+        cout << barraSublinhada()
+             << "Selecione uma das vendas de " << clientes[ind1].nome; wcout << L" para " << acao << endl;
+        cout << barraSublinhada();
+
+        Venda::mostrarListaVendas(clientes[ind1].vendas);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind2);
+
+        if(!validarIndice(ind2, clientes[ind1].vendas.size()))
         {
-            cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
-                if(registClient)
-                {
-                registrarVenda(clientes, RegistClient, registSell, numeroDeClientes, registrarCliente);
-                }
-            }
-        }
-        else if(registSell == false)
-        {
-            cout << "Nenhum registro de vendas encontrado. Deseja registrar uma nova venda?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarVenda(clientes, RegistClient, registSell, numeroDeClientes, registrarCliente);
-            }
-
+            return false;
         }
 
-        if(registrosConcluidos)
+        system("cls");
+
+        return true;
+    }
+
+
+    static void lerVenda(Venda& venda)
+    {
+        int ind;
+        int tiposDePlantas;
+
+        venda.plantasVendidas.clear();
+        venda.valorGeral = 0;
+        venda.desconto = 0;
+
+        cout << barraSublinhada()
+             << "Insira a quantidade de tipos de plantas vendidas: ";
+        lerNumero(tiposDePlantas);
+
+        while(tiposDePlantas > 10 || tiposDePlantas <= 0)
         {
-            cout << "Selecione um cliente para ver os registros de vendas: " << endl;
+            cout << endl
+                 << "Valor incorreto! (Min: 1, Max: 10)" << endl
+                 << "Insira a quantidade de tipos de plantas vendidas: ";
+            lerNumero(tiposDePlantas);
+        }
 
-            Cliente::mostrarListaClientes(clientes);
-            
-          wcout << endl
-                << L"Selecione uma opção: ";
-            
-          cin >> op1;
-          op1--;
+        venda.plantasVendidas.resize(tiposDePlantas);
 
-            if(op1 < 0 || op1 >= numeroDeClientes)
+        system("cls");
+
+        for(int i = 0; i < tiposDePlantas; i++)
+        {
+            PlantaVendida& planta = venda.plantasVendidas[i];
+
+            cout << barraSublinhada();
+            wcout << L"Registrando planta número " << i+1 << endl
+                  << endl
+                  << L"Digite o nome do tipo da planta: ";
+            getline(cin >> ws, planta.nome);
+
+            do
             {
-              wcout << endl
-                    << L"Opção inválida!" << endl
-                    << "Retornando..." << endl
-                    << endl;
-                pressEnter();
-                system("cls");
-                return;
-            }
-
-            system("cls");
-
-            cout << "Selecione uma das vendas de " << clientes[op1].nome << " Para visualizar: " << endl;
-
-            for(int i = 0; i < clientes[op1].vendas.size(); i++)
-            {
-                cout << "[" << i+1 << "] - " << clientes[op1].vendas[i].fullData << endl
-                     << "Plantas: ";
-
-                for(int j = 0; j < clientes[op1].vendas[i].plantasVendidas.size(); j++)
-                {
-                    cout << clientes[op1].vendas[i].plantasVendidas[j].nome;
-                    if(j < clientes[op1].vendas[i].plantasVendidas.size() - 1)
-                    {
-                        cout << ", ";
-                    }
-                }
                 cout << endl
-                     << endl;
-            }
-            wcout << L"Selecione uma opção: ";
-            cin >> op2;
-            op2--;
+                     << "Selecione o tipo de pote ou saco usado na planta:" << endl
+                     << "[1] - Pote" << endl
+                     << "[2] - Saco" << endl;
+                wcout << L"[3] - Torrão" << endl
+                      << endl
+                      << L"Selecione uma opção: ";
+                lerNumero(ind);
 
-            if(op2 < 0 || op2 >= clientes[op1].vendas.size())
-            {
-                wcout << endl
-                    << L"Opção inválida!" << endl
-                    << "Retornando..." << endl
-                    << endl;
-                pressEnter();
-                system("cls");
-                return;
-            }
-
-            system("cls");
-
-            cout << clainUnderlineBar()
-                 << "Cliente: " << clientes[op1].nome << endl
-                 << "Data da venda: " << clientes[op1].vendas[op2].fullData << endl
-                 << "Plantas vendidas: ";
-
-            for(int i = 0; i < clientes[op1].vendas[op2].plantasVendidas.size(); i++)
-            {
-                cout << clientes[op1].vendas[op2].plantasVendidas[i].nome;
-                if(i < clientes[op1].vendas[op2].plantasVendidas.size() - 1)
-                    {
-                        cout << ", ";
-                    }
-            }
-            cout << endl
-                 << endl
-                 << clainUnderlineBar();
-
-            for(int i = 0; i < clientes[op1].vendas[op2].plantasVendidas.size(); i++)
-            {
-                cout << i+1 << " - " << clientes[op1].vendas[op2].plantasVendidas[i].nome << endl
-                     << "Pote usado: " << clientes[op1].vendas[op2].plantasVendidas[i].poteUsado << endl
-                     << "Quantidade vendida: " << clientes[op1].vendas[op2].plantasVendidas[i].quantidade << endl
-                     << "Valor por unidade: R$" << clientes[op1].vendas[op2].plantasVendidas[i].valor << endl
-                     << endl;
-            }
-            cout << clainUnderlineBar()
-                 << "Valor total da venda: R$" << clientes[op1].vendas[op2].valorGeral << endl
-                 << "Valor pago: R$" << clientes[op1].vendas[op2].valorPago << endl
-                 << "Saldo devedor desta venda: R$" << clientes[op1].vendas[op2].saldoDevedor  << endl;
-          wcout << L"Dívida total do cliente: R$" << clientes[op1].divida << endl
-                << L"Observação: "; cout << clientes[op1].vendas[op2].observacao << endl
-                 << clainUnderlineBar();
-
-                 pressEnter();
-        }
-   
-        system("cls");
-    }
-    
-    
-    void editarRegistroVenda(vector<Cliente>& clientes, int& numeroDeClientes, bool& registClient, bool& registSell,
-                        void(registrarCliente)(vector<Cliente>&, bool&, int&),
-                        void(registrarVenda)(vector<Cliente>&, bool&, bool&, int&, void(registrarCliente)(vector<Cliente>&, bool&, int&)))
-    {
-        int op1, op2, op3, index;
-        bool registrosConcluidos = registClient && registSell;
-        Data novaData;
-
-        system("cls");
-
-        if(registClient == false)
-        {
-            cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
-
-                if(registClient)
+                if(ind == 1)
                 {
-                    registrarVenda(clientes, registClient, registSell, numeroDeClientes, registrarCliente);
-                }
-            }
-        }
-        else if(registSell == false)
-        {
-            cout << "Nenhum registro de vendas encontrado. Deseja registrar uma nova venda?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarVenda(clientes, registClient, registSell, numeroDeClientes, registrarCliente);
-            }
-
-        }
-
-        if(registrosConcluidos)
-        {
-            system("cls");
-
-            cout << clainUnderlineBar();
-            wcout << L"Selecione um cliente para edição do registro de vendas:" << endl;
-            cout << clainUnderlineBar();
-            Cliente::mostrarListaClientes(clientes);
-            
-            wcout << "[0] - Cancelar" << endl
-                  << endl
-                  << L"Escolha uma opção: ";
-            cin >> op1;
-            
-            if(op1 == 0)
-            {
-                system("cls");
-
-                cout << clainUnderlineBar();
-                wcout << L"Cancelando operação..." << endl
-                      << endl;
-                pressEnter();
-                return;
-            } 
-            else if(op1 < 0 || op1 > clientes.size())
-            {
-                system("cls");
-                cout << clainUnderlineBar();
-                wcout << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-                pressEnter();
-                return;
-            }
-            else op1--;
-
-            system("cls");
-
-            while(true)
-            {
-                cout << clainUnderlineBar()
-                     << "Selecione uma das vendas de " << clientes[op1].nome << " Para editar:" << endl
-                     << clainUnderlineBar();
-
-                for(int i = 0; i < clientes[op1].vendas.size(); i++)
-                {
-                    cout << "[" << i+1 << "] - " << clientes[op1].vendas[i].fullData << endl
-                         << "Plantas: ";
-
-                    for(int j = 0; j < clientes[op1].vendas[i].plantasVendidas.size(); j++)
-                    {
-                        cout << clientes[op1].vendas[i].plantasVendidas[j].nome;
-                        if(j < clientes[op1].vendas[i].plantasVendidas.size() - 1)
-                        {
-                            cout << ", ";
-                        }
-                    }
                     cout << endl
-                         << endl;
+                         << barraSublinhada()
+                         << "Insira o tamanho do pote usado: ";
+                    getline(cin >> ws, planta.poteUsado);
+                    planta.poteUsado = "Pote " + planta.poteUsado;
                 }
-                wcout << "[0] - Cancelar" << endl
-                      << L"Escolha uma opção: ";
-                cin >> op2;
-
-                if(op2 == 0)
+                else if(ind == 2)
                 {
-                    system("cls");
-
-                    cout << clainUnderlineBar();
-                    wcout << L"Cancelando operação..." << endl
-                          << endl;
-                    pressEnter();
-                    return;
+                    planta.poteUsado = "Saco";
                 }
-                else if(op2 < 0 || op2 > clientes[op1].vendas.size())
+                else if(ind == 3)
                 {
-                    system("cls");
-                    cout << clainUnderlineBar();
-                    wcout << L"Opção inválida!" << endl
-                          << endl;
-                    pressEnter();
+                    planta.poteUsado = "Torrao";
                 }
                 else
                 {
-                    op2--;
-                    break;
+                    wcout << endl
+                          << L"Opção inválida!" << endl;
                 }
             }
+            while(ind < 1 || ind > 3);
 
-            system("cls");
+            cout << endl
+                 << barraSublinhada()
+                 << "Insira a quantidade de plantas vendidas: ";
+            lerNumero(planta.quantidade);
 
-            cout << clainUnderlineBar()
-            << "Editando venda -> Data: " << clientes[op1].vendas[op2].fullData << endl
-            << "Feita para " << clientes[op1].nome << endl
-            << endl
-            << endl
-            << "[1] - Data da venda: " << clientes[op1].vendas[op2].fullData << endl
-            << "[2] - Plantas vendidas: ";
+            cout << endl
+                 << barraSublinhada();
+            wcout << L"Insira o valor por cada planta" << endl
+                  << L"Use um '.'(ponto) ao invés de ','(Vírgula): R$";
+            lerNumero(planta.valor);
+            cout << endl;
 
-            for(int i = 0; i < clientes[op1].vendas[op2].plantasVendidas.size(); i++)
-            {
-                cout << clientes[op1].vendas[op2].plantasVendidas[i].nome;
-                if(i < clientes[op1].vendas[op2].plantasVendidas.size() -1)
-                {
-                    cout << ", ";
-                }
-            }
-            wcout << endl
-                  << endl
-                  << L"Escolha uma opção: ";
-            cin >> op3;
-
-            system("cls");
-
-            switch(op3)
-            {
-                case 1:
-                    cout << "Editando a data '" << clientes[op1].vendas[op2].fullData << "' da venda feita para " << clientes[op1].nome << endl
-                         << endl
-                         << "Insira uma nova data" << endl
-                         << endl
-                         << "Dia: ";
-                    cin >> novaData.dia;
-                    wcout << L"Mês: ";
-                    cin >> novaData.mes;
-                    cout << "Ano: ";
-                    cin >> novaData.ano;
-
-                    dataConversor(clientes[op1].vendas[op2].fullData, novaData);
-
-                    system("cls");                 
-
-                    cout << clainUnderlineBar();
-                    wcout << L"Edição concluída com sucesso!" << endl
-                          << endl;
-                break;
-
-                case 2:
-                    clientes[op1].divida -= clientes[op1].vendas[op2].saldoDevedor;
-                    clientes[op1].vendas[op2].saldoDevedor = 0;    
-                    clientes[op1].vendas[op2].valorGeral = 0;               
-                    clientes[op1].vendas[op2].desconto = 0;    
-
-                    cout << clainUnderlineBar()
-                         << "Insira a quantidade de tipos de plantas vendidas: ";
-                     cin >> index;
-
-                    while (index > 10 || index <= 0)
-                    {
-                        cout << endl
-                             << "Valor Incorreto! (Min: 0, Max: 10)" << endl
-                             << "Insira a quantidade de tipos de plantas vendidas: ";
-                        cin >> index;
-                        cout << endl;
-                    }
-
-                    clientes[op1].vendas[op2].plantasVendidas.clear();
-                    clientes[op1].vendas[op2].plantasVendidas.resize(index);
-                    system("cls");
-
-                    for(int i = 0; i < index; i++)
-                    {
-                        cout << clainUnderlineBar();
-                        wcout << L"Registrando planta número " << i+1 << endl
-                              << endl
-                              << "Digite o nome do tipo da planta: ";
-                        getline(cin >> ws, clientes[op1].vendas[op2].plantasVendidas[i].nome);   
-                        cout << endl;
-
-                        bool valido = false;
-                        while (!valido)
-                        {
-                            cout << "Selecione o tipo de pote ou saco usado na planta:" << endl
-                                 << "[1] - Pote" << endl
-                                 << "[2] - Saco" << endl;
-                          wcout << L"[3] - Torrão" << endl
-                                << endl
-                                << L"Selecione uma opção: ";
-                            cin >> op3;
-                        
-                            switch(op3)
-                            {
-                                case 1:
-                                    cout << endl
-                                         << clainUnderlineBar()
-                                         << "Insira o tamanho do pote usado: ";
-                                    getline(cin >> ws, clientes[op1].vendas[op2].plantasVendidas[i].poteUsado);
-                                    {
-                                        string temp;
-                                        temp = "Pote " + clientes[op1].vendas[op2].plantasVendidas[i].poteUsado;
-                                        clientes[op1].vendas[op2].plantasVendidas[i].poteUsado = temp;
-                                    }     
-                                    valido = true;
-                                break;
-                                
-                                case 2:
-                                    clientes[op1].vendas[op2].plantasVendidas[i].poteUsado = "Saco";
-                                    valido = true;
-                                break;
-                                
-                                case 3:
-                                    clientes[op1].vendas[op2].plantasVendidas[i].poteUsado = "Torrão";
-                                    valido = true;
-                                break;
-                                
-                                default:
-                                    wcout << endl
-                                          << L"Opção inválida!" << endl
-                                          << endl;    
-                            }
-                        }
-                    
-                        cout << endl
-                             << clainUnderlineBar()
-                             << "Insira a quantidade de plantas vendidas: ";
-                        cin >> clientes[op1].vendas[op2].plantasVendidas[i].quantidade;
-                    
-                        cout << endl
-                             << clainUnderlineBar();
-                        wcout << "Insira o valor por cada planta" << endl
-                              << L"Use um '.'(ponto) ao invés de ','(Vírgula): R$";
-                        cin >> clientes[op1].vendas[op2].plantasVendidas[i].valor;
-                        cout << endl;
-
-                        clientes[op1].vendas[op2].valorGeral += (clientes[op1].vendas[op2].plantasVendidas[i].valor * clientes[op1].vendas[op2].plantasVendidas[i].quantidade);
-                    }
-                    cout << endl;
-
-                    while(true)
-                    {
-                        cout << clainUnderlineBar()
-                             << "Valor geral da venda: " << clientes[op1].vendas[op2].valorGeral << endl
-                             << "Deseja aplicar algum desconto?" << endl
-                             << "[1] - Sim" << endl;
-                      wcout << L"[2] - Não" << endl
-                            << endl
-                            << L"Escolha uma opção: ";
-                        cin >> op3;
-                    
-                        if(op3 == 1)
-                        {
-                            cout << endl;
-                            clientes[op1].vendas[op2].aplicarDesconto();
-
-                            cout << endl
-                                 << "Desconto de R$" << clientes[op1].vendas[op2].desconto << " aplicado com sucesso!" << endl
-                                 << "Novo valor geral: R$" << clientes[op1].vendas[op2].valorGeral << endl;
-                            break;
-                        }
-                        else if(op3 == 2)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            system("cls");
-
-                            wcout << L"Opção inválida!" << endl;
-                        }
-                    }
-                    
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Insira o valor pago na venda: R$";
-                    cin >> clientes[op1].vendas[op2].valorPago;
-
-                    clientes[op1].vendas[op2].saldoDevedor = clientes[op1].vendas[op2].valorGeral - clientes[op1].vendas[op2].valorPago;
-                    clientes[op1].divida += clientes[op1].vendas[op2].saldoDevedor;
-
-                    cout << endl
-                         << clainUnderlineBar();
-                    wcout << L"Digite alguma observação nessa venda (Desconto dado, quadro retirado, etc...): " << endl
-                         << "  ";
-                    getline(cin >> ws, clientes[op1].vendas[op2].observacao);
-
-                    system("cls");
-
-                    wcout << L"Edição da venda de "; cout << clientes[op1].nome << " feita com sucesso!" << endl
-                         << endl;
-                break;
-
-                default:
-                    wcout << L"Opção inválida!" << endl;
-                break;
-            }
-
-            Cliente::verificarVendas(clientes);
+            venda.valorGeral += planta.valor * planta.quantidade;
         }
 
-        salvarListaClientes(clientes, registClient, numeroDeClientes);
-        salvarVendas(clientes, registClient, registSell);
-        pressEnter();
+        do
+        {
+            cout << barraSublinhada()
+                 << "Valor geral da venda: R$" << venda.valorGeral << endl
+                 << "Deseja aplicar algum desconto?" << endl
+                 << "[1] - Sim" << endl;
+            wcout << L"[2] - Não" << endl
+                  << endl
+                  << L"Selecione uma opção: ";
+            lerNumero(ind);
+
+            if(ind != 1 && ind != 2)
+            {
+                system("cls");
+
+                wcout << L"Opção inválida!" << endl;
+            }
+        }
+        while(ind != 1 && ind != 2);
+
+        if(ind == 1)
+        {
+            cout << endl;
+            venda.aplicarDesconto();
+
+            cout << endl
+                 << "Desconto de R$" << venda.desconto << " aplicado com sucesso!" << endl
+                 << "Novo valor geral: R$" << venda.valorGeral << endl;
+        }
+
+        cout << endl
+             << barraSublinhada()
+             << "Insira o valor pago na venda: R$";
+        lerNumero(venda.valorPago);
+
+        venda.saldoDevedor = venda.valorGeral - venda.valorPago;
+
+        cout << endl
+             << barraSublinhada();
+        wcout << L"Digite alguma observação nessa venda (Desconto dado, quadro retirado, etc...): " << endl
+              << "  ";
+        getline(cin >> ws, venda.observacao);
+    }
+
+
+    void mostrarVendas(vector<Cliente>& clientes)
+    {
+        int ind1, ind2;
+
+        if(!existemVendas(clientes) || !escolherVenda(clientes, ind1, ind2, L"visualização"))
+        {
+            return;
+        }
+
+        const Cliente& cliente = clientes[ind1];
+        const Venda& venda = cliente.vendas[ind2];
+
+        cout << barraSublinhada()
+             << "Cliente: " << cliente.nome << endl
+             << "Data da venda: " << venda.data << endl
+             << "Plantas vendidas: ";
+        venda.mostrarPlantas();
+        cout << endl
+             << endl
+             << barraSublinhada();
+
+        for(int i = 0; i < venda.plantasVendidas.size(); i++)
+        {
+            cout << "[" << i+1 << "] - " << venda.plantasVendidas[i].nome << endl
+                 << "Pote usado: " << venda.plantasVendidas[i].poteUsado << endl
+                 << "Quantidade vendida: " << venda.plantasVendidas[i].quantidade << endl
+                 << "Valor por unidade: R$" << venda.plantasVendidas[i].valor << endl
+                 << endl;
+        }
+
+        cout << barraSublinhada()
+             << "Valor total da venda: R$" << venda.valorGeral << endl
+             << "Valor pago: R$" << venda.valorPago << endl
+             << "Saldo devedor desta venda: R$" << venda.saldoDevedor << endl;
+        wcout << L"Dívida total do cliente: R$" << cliente.divida << endl
+              << L"Observação: "; cout << venda.observacao << endl
+              << barraSublinhada();
+        pressionarEnter();
 
         system("cls");
     }
-    
 
-    void RegistrarVenda(vector<Cliente>& clientes, bool& registClient, bool& registSell, int& numeroDeClientes,
-                        void registrarCliente(vector<Cliente>&, bool&, int&))
+
+    void editarRegistroVenda(vector<Cliente>& clientes)
     {
-        Venda novaVenda;
-        PlantaVendida novaPlanta;
-        Data novaData;
-        int op1, op2, index;
+        int ind1, ind2, ind3;
 
-        while(true)
+        if(!existemVendas(clientes) || !escolherVenda(clientes, ind1, ind2, L"edição"))
         {
-            if(!registClient)
-            {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
+            return;
+        }
 
-                if(!registClient)
-                {
-                    break;
-                }
-            }
-            else
-            {
-                system("cls");
-                cout << "Selecione um cliente para registrar a venda:" << endl;
+        Cliente& cliente = clientes[ind1];
+        Venda& venda = cliente.vendas[ind2];
 
-                cout << clainUnderlineBar();
-                Cliente::mostrarListaClientes(clientes);
-                cout << "[0] - Cancelar" << endl
+        cout << barraSublinhada()
+             << "Editando venda -> Data: " << venda.data << endl
+             << "Feita para " << cliente.nome << endl
+             << barraSublinhada()
+             << "[1] - Data da venda: " << venda.data << endl
+             << "[2] - Plantas vendidas: ";
+        venda.mostrarPlantas();
+        cout << endl
+             << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind3);
+
+        system("cls");
+
+        switch(ind3)
+        {
+            case 1:
+                cout << "Editando a data '" << venda.data << "' da venda feita para " << cliente.nome << endl
                      << endl
-                     << clainUnderlineBar();
+                     << "Insira uma nova data" << endl
+                     << endl;
+                lerData(venda.data);
 
-                wcout << L"Selecione uma opção: ";
-                cin >> op1;
+                system("cls");
 
-                if(op1 == 0)
-                {
-                    system("cls");
-                    cout << clainUnderlineBar();
-                    wcout << L"Cancelando operação..." << endl
-                          << endl;
-                    pressEnter();
-                    break;
-                } 
-                else if(op1 < 0 || op1 > clientes.size()+1)
-                {
-                    system("cls");
-                    cout << clainUnderlineBar();
-                    wcout << L"Opção inválida!" << endl
-                          << "Retornando..." << endl
-                          << endl;
-                    pressEnter();
-                    break;
-                }
+                cout << barraSublinhada();
+                wcout << L"Edição concluída com sucesso!" << endl
+                      << endl;
+            break;
 
-                if(registClient)
-                {
-                    op1 --; 
+            case 2:
+                cliente.divida -= venda.saldoDevedor;
+                lerVenda(venda);
+                cliente.divida += venda.saldoDevedor;
 
-                    system("cls");
+                system("cls");
 
-                    cout << clainUnderlineBar()
-                         << "Registrando venda para " << clientes[op1].nome << endl
-                         << endl
-                         << "Insira a data da venda" << endl
-                         << endl
-                         << "Dia: ";
-                    cin >> novaData.dia;
-                    wcout << L"Mês: ";
-                    cin >> novaData.mes;
-                    cout << "Ano: ";
-                    cin >> novaData.ano;
+                wcout << L"Edição da venda de "; cout << cliente.nome << " feita com sucesso!" << endl
+                      << endl;
+            break;
 
-                    dataConversor(novaVenda.fullData, novaData);
-      
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Insira a quantidade de tipos de plantas vendidas: ";
-                    cin >> index;
+            case 0:
+                retornando();
+            return;
 
-                    while (index > 10 || index <= 0)
-                    {
-                        cout << endl
-                             << "Valor Incorreto! (Min: 0, Max: 10)" << endl
-                             << "Insira a quantidade de tipos de plantas vendidas: ";
-                        cin >> index;
-                        cout << endl;
-                    }
-
-                    novaVenda.plantasVendidas.resize(index);
-                    novaVenda.numPlantas = index;
-                    system("cls");
-
-                    for(int i = 0; i < index; i++)
-                    {
-                        cout << clainUnderlineBar();
-                        wcout << L"Registrando planta número " << i+1 << endl
-                              << endl
-                              << "Digite o nome do tipo da planta: ";
-                        getline(cin >> ws, novaVenda.plantasVendidas[i].nome);
-
-                        cout << endl;
-
-                        bool valido = false;
-                        while (!valido)
-                        {
-                            cout << "Selecione o tipo de pote ou saco usado na planta:" << endl
-                                 << "[1] - Pote" << endl
-                                 << "[2] - Saco" << endl;
-                          wcout << L"[3] - Torrão" << endl
-                                << endl
-                                << L"Selecione uma opção: ";
-                            cin >> op2;
-
-                            switch(op2)
-                            {
-                                case 1:
-                                    cout << endl
-                                         << clainUnderlineBar()
-                                         << "Insira o tamanho do pote usado: ";
-                                    getline(cin >> ws, novaVenda.plantasVendidas[i].poteUsado);
-                                    {
-                                        string temp;
-                                        temp = "Pote " + novaVenda.plantasVendidas[i].poteUsado;
-                                        novaVenda.plantasVendidas[i].poteUsado = temp;
-                                    }     
-                                    valido = true;
-                                break;
-
-                                case 2:
-                                    novaVenda.plantasVendidas[i].poteUsado = "Saco";
-                                    valido = true;
-                                break;
-
-                                case 3:
-                                    novaVenda.plantasVendidas[i].poteUsado = "Torrao";
-                                    valido = true;
-                                break;
-
-                                default:
-                                    wcout << endl
-                                          << L"Opção inválida!" << endl
-                                          << endl;    
-                            }
-                        }
-
-                        cout << endl
-                             << clainUnderlineBar()
-                             << "Insira a quantidade de plantas vendidas: ";
-                        cin >> novaVenda.plantasVendidas[i].quantidade;
-
-                        cout << endl
-                             << clainUnderlineBar();
-                        wcout << "Insira o valor por cada planta" << endl
-                              << L"Use um '.'(ponto) ao invés de ','(Vírgula): R$";
-                        cin >> novaVenda.plantasVendidas[i].valor;
-                        cout << endl;
-
-                        novaVenda.valorGeral += (novaVenda.plantasVendidas[i].valor * novaVenda.plantasVendidas[i].quantidade);
-                    }
-                    cout << endl;
-
-                    while(true)
-                    {
-                        cout << clainUnderlineBar()
-                             << "Valor geral da venda: " << novaVenda.valorGeral << endl
-                             << "Deseja aplicar algum desconto?" << endl
-                             << "[1] - Sim" << endl;
-                      wcout << L"[2] - Não" << endl
-                            << endl
-                            << L"Escolha uma opção: ";
-                        cin >> op2;
-
-                        if(op2 == 1)
-                        {
-                            cout << endl;
-                            novaVenda.aplicarDesconto();
-
-                            cout << endl
-                                 << "Desconto de R$" << novaVenda.desconto << " aplicado com sucesso!" << endl
-                                 << "Novo valor geral: R$" << novaVenda.valorGeral << endl;
-                            break;
-                        }
-                        else if(op2 == 2)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            system("cls");
-
-                            wcout << L"Opção inválida!" << endl;
-                        }
-                    }
-
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Insira o valor pago na venda: R$";
-                    cin >> novaVenda.valorPago;
-
-                    novaVenda.saldoDevedor = novaVenda.valorGeral - novaVenda.valorPago;
-                    clientes[op1].divida += novaVenda.saldoDevedor;
-
-                    cout << endl
-                         << clainUnderlineBar();
-                    wcout << L"Digite alguma observação nessa venda (Desconto dado, quadro retirado, etc...): " << endl
-                         << "  ";
-                    getline(cin >> ws, novaVenda.observacao);
-
-                    clientes[op1].vendas.push_back(novaVenda);
-                    clientes[op1].numVendas ++;
-
-                    system("cls");
-                    cout << "Venda para o cliente " << clientes[op1].nome << " registrado com sucesso!" << endl
-                         << endl;
-
-                    Cliente::verificarVendas(clientes);
-                    salvarListaClientes(clientes, registClient, numeroDeClientes);
-                    salvarVendas(clientes, registClient, registSell);
-                    pressEnter();
-
-                    system("cls");
-                    break;
-                }
-            }
-
-            
+            default:
+                opcaoInvalida();
+            return;
         }
+
+        Venda::ordenarPorData(cliente.vendas);
+        salvarListaClientes(clientes);
+        salvarVendas(clientes);
+        pressionarEnter();
+
+        system("cls");
     }
 
-    
-    void ExcluirVenda(vector<Cliente>& clientes, bool& registClient, bool& registSell, int& numeroDeClientes,
-                      void(registrarCliente)(vector<Cliente>&, bool&, int&),
-                      void(registrarVenda)(vector<Cliente>&, bool&, bool&, int&, void(registrarCliente)(vector<Cliente>&, bool&, int&)))
+
+    void registrarVenda(vector<Cliente>& clientes)
     {
-        int op1, op2, op3;
-        bool registrosConcluidos = registClient && registSell;
+        int ind;
+        Venda novaVenda;
 
         system("cls");
 
-        if(registClient == false)
+        if(clientes.empty())
         {
-            cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
+            registrarCliente(clientes);
 
-            if(op1 == 1)
+            if(clientes.empty())
             {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
-                if(registClient)
-                {
-                registrarVenda(clientes, registClient, registSell, numeroDeClientes, funcClient::registrarCliente);
-                }
-            }
-        }
-        else if(registSell == false)
-        {
-            cout << "Nenhum registro de vendas encontrado. Deseja registrar uma nova venda?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarVenda(clientes, registClient, registSell, numeroDeClientes, registrarCliente);
-            }
-
-        }
-
-        if(registrosConcluidos)
-        {
-            cout << clainUnderlineBar()
-                 << "Selecione um dos clientes para excluir uma venda: " << endl
-                 << endl;
-
-            Cliente::mostrarListaClientes(clientes);
-            cout << "[0] - Cancelar" << endl
-                 << endl;
-
-                wcout << L"Selecione uma opção: ";
-                cin >> op1;
-
-            if(op1 == 0)
-            {
-                system("cls");
-                cout << clainUnderlineBar();
-                wcout << L"Cancelando operação..." << endl
-                      << endl;
-                pressEnter();
-                return;
-            } 
-            else if(op1 < 0 || op1 > clientes.size())
-            {
-                system("cls");
-                cout << clainUnderlineBar();
-                wcout << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-                pressEnter();
                 return;
             }
-            else op1 --;  
+        }
 
-            system("cls");
+        cout << barraSublinhada()
+             << "Selecione um cliente para registrar a venda:" << endl
+             << barraSublinhada();
 
-            while(true)
-            {
-                cout << "Selecione uma das vendas de " << clientes[op1].nome;
-                wcout << L" para exclusão:" << endl;
-                cout << clainUnderlineBar();
+        Cliente::mostrarListaClientes(clientes);
 
-                for(int i = 0; i < clientes[op1].vendas.size(); i++)
-                {
-                    cout << "[" << i+1 << "] - " << clientes[op1].vendas[i].fullData << endl
-                         << "Plantas: ";
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind);
 
-                    for(int j = 0; j < clientes[op1].vendas[i].plantasVendidas.size(); j++)
-                    {
-                        cout << clientes[op1].vendas[i].plantasVendidas[j].nome;
-                        if(j < clientes[op1].vendas[i].plantasVendidas.size() - 1)
-                        {
-                            cout << ", ";
-                        }
-                    }
-                    cout << endl
-                         << endl;
-                }
+        if(!validarIndice(ind, clientes.size()))
+        {
+            return;
+        }
 
-                wcout << "[0] - Cancelar" << endl
-                      << L"Escolha uma opção: ";
-                cin >> op2;
+        system("cls");
 
-                if(op2 == 0)
-                {
-                    system("cls");
+        cout << barraSublinhada()
+             << "Registrando venda para " << clientes[ind].nome << endl
+             << endl
+             << "Insira a data da venda" << endl
+             << endl;
+        lerData(novaVenda.data);
+        cout << endl;
 
-                    cout << clainUnderlineBar();
-                    wcout << L"Cancelando operação..." << endl
-                          << endl;
-                    pressEnter();
-                    return;
-                }
-                else if(op2 < 0 || op2 > clientes[op1].vendas.size())
-                {
-                    system("cls");
-                    cout << clainUnderlineBar();
-                    wcout << L"Opção inválida!" << endl
-                          << endl;
-                    pressEnter();
-                }
-                else
-                {
-                    op2--;
-                    break;
-                }
-            }
+        lerVenda(novaVenda);
 
-            system("cls");
+        clientes[ind].divida += novaVenda.saldoDevedor;
+        clientes[ind].vendas.push_back(novaVenda);
+        Venda::ordenarPorData(clientes[ind].vendas);
 
-            cout << clainUnderlineBar();
-            cout << "Tem certeza que deseja excluir os registros da venda de: ";
+        salvarListaClientes(clientes);
+        salvarVendas(clientes);
 
-            for(int i = 0; i < clientes[op1].vendas[op2].plantasVendidas.size(); i++)
-            {
-                cout << clientes[op1].vendas[op2].plantasVendidas[i].nome;
-                if(i < clientes[op1].vendas[op2].plantasVendidas.size() - 1)
-                {
-                    cout << ", ";
-                }
-            }
+        system("cls");
 
-            cout << endl
-                 << "Feitas para o cliente " << clientes[op1].nome << " no dia " << clientes[op1].vendas[op2].fullData << "?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op3;
+        cout << "Venda para o cliente " << clientes[ind].nome << " registrada com sucesso!" << endl
+             << endl;
+        pressionarEnter();
 
-            if(op3 == 1)
-            {
-                string temp = clientes[op1].vendas[op2].fullData;
+        system("cls");
+    }
 
-                if(clientes[op1].vendas[op2].saldoDevedor > 0)
-                {
-                    clientes[op1].divida -= clientes[op1].vendas[op2].saldoDevedor;
-                }
 
-                Venda::excluirVenda(clientes[op1].vendas, op2);
-                clientes[op1].numVendas --;
+    void excluirVenda(vector<Cliente>& clientes)
+    {
+        int ind1, ind2;
 
-                cout << "Venda feita para o cliente " << clientes[op1].nome << " no dia " << temp << endl;
-              wcout << L"Excluída com sucesso!" << endl
-                     << endl;
-            }
-            else
-            {
-                wcout << L"Cancelando operação..." << endl
-                     << endl;
-            }
+        if(!existemVendas(clientes) || !escolherVenda(clientes, ind1, ind2, L"exclusão"))
+        {
+            return;
+        }
 
-            Cliente::verificarVendas(clientes);
-            salvarListaClientes(clientes, registClient, numeroDeClientes);
-            salvarVendas(clientes, registClient, registSell);
-        }    
-        pressEnter();
+        Cliente& cliente = clientes[ind1];
+        Venda& venda = cliente.vendas[ind2];
+
+        cout << barraSublinhada()
+             << "Tem certeza que deseja excluir os registros da venda de: ";
+        venda.mostrarPlantas();
+        cout << endl
+             << "Feitas para o cliente " << cliente.nome << " no dia " << venda.data << "?" << endl;
+
+        if(!confirmar())
+        {
+            return;
+        }
+
+        system("cls");
+
+        cout << "Venda feita para o cliente " << cliente.nome << " no dia " << venda.data << endl;
+        wcout << L"Excluída com sucesso!" << endl
+              << endl;
+
+        if(venda.saldoDevedor > 0)
+        {
+            cliente.divida -= venda.saldoDevedor;
+        }
+
+        cliente.vendas.erase(cliente.vendas.begin() + ind2);
+
+        salvarListaClientes(clientes);
+        salvarVendas(clientes);
+        pressionarEnter();
 
         system("cls");
     }

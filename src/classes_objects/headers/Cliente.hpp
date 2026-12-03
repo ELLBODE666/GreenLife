@@ -1,5 +1,5 @@
-#ifndef CLIENTE.HPP
-#define CLIENTE.HPP
+#ifndef CLIENTE_HPP
+#define CLIENTE_HPP
 
 #include "Venda.hpp"
 
@@ -10,15 +10,12 @@ class Cliente
         std::string contato;
         std::vector <Venda> vendas;
         double divida = 0;
-        int numVendas = 0;  
 
-    Cliente(std::string nm = "Nome", std::string cnt = "[**]*********", double dvd = 0.0, int nv = 0) : nome(nm), contato(cnt), divida(dvd), numVendas(nv) {}
+        Cliente(std::string nm = "Nome", std::string cnt = "[**]*********", double dvd = 0.0) : nome(nm), contato(cnt), divida(dvd) {}
 
-    void mostrarCliente() const;
-
-    static void mostrarListaClientes(std::vector<Cliente>&);
-    
-    static bool verificarVendas(std::vector<Cliente>&);
+        void mostrarCliente() const;
+        static void mostrarListaClientes(const std::vector<Cliente>&);
+        static bool verificarVendas(const std::vector<Cliente>&);
 };
 
 #endif

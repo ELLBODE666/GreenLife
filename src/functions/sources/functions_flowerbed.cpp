@@ -3,1018 +3,564 @@
 #include "../headers/functions_load.hpp"
 
 using namespace std;
-using namespace funcMain;
-using namespace funcFile;
+using namespace funcPrincipal;
+using namespace funcArquivo;
 
-namespace funcFlowerbed
+namespace funcCanteiro
 {
-
-    void mostrarViveiros(vector<Viveiro>& viveiros, bool& registNursery, int& numeroDeViveiros,
-                         void(registrarViveiro)(vector<Viveiro>&, bool&, int&))
+    static bool existemCanteiros(const vector<Viveiro>& viveiros)
     {
-        int op1;
-
-        if(!registNursery)
+        if(viveiros.empty())
         {
-            system("cls");
-
-            cout << clainUnderlineBar()
-                 << "Nenhum registro de viveiros encontrado." << endl
-                 << "Deseja registrar um novo viveiro?      [1] - Sim" << endl;
-            wcout << L"                                       [2] - Não" << endl
-                  << endl
-                  << L"Selecione uma opção: ";
-
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                registrarViveiro(viveiros, registNursery, numeroDeViveiros);
-            }
-            else if(op1 == 2)
-            {
-                cout << endl
-                     << "Retornando..." << endl
-                     << endl;
-                pressEnter();
-                system("cls");
-                return;
-            }
-            else
-            {
-                wcout << endl
-                      << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-                pressEnter();
-                system("cls");
-                return;
-            }
+            avisarSemRegistro("viveiros ou canteiros");
+            return false;
         }
-        else
+        else if(!Viveiro::checarCanteiros(viveiros))
         {
-            system("cls");
-            cout << clainUnderlineBar();
-
-            Viveiro::mostrarListaViveiros(viveiros);
-
-            cout << clainUnderlineBar();
-            pressEnter();
-            system("cls");
+            avisarSemRegistro("canteiros");
+            return false;
         }
+
+        return true;
     }
 
 
-    void mostrarCanteiros(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed,
-                          void(registrarViveiro)(vector<Viveiro>&, bool&, int&),
-                          void(registrarCanteiro)(vector<Viveiro>&, bool&, bool&))
+    static bool escolherCanteiro(vector<Viveiro>& viveiros, int& ind1, int& ind2, const wstring& acao)
     {
-        int op1;
+        cout << barraSublinhada();
+        wcout << L"Selecione um viveiro para " << acao << endl;
+        cout << barraSublinhada();
+
+        Viveiro::mostrarListaViveiros(viveiros);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind1);
+
+        if(!validarIndice(ind1, viveiros.size()))
+        {
+            return false;
+        }
+        else if(viveiros[ind1].canteiros.empty())
+        {
+            system("cls");
+
+            wcout << L"O viveiro selecionado não tem registro de canteiros." << endl;
+            retornando();
+            return false;
+        }
+
         system("cls");
 
-        if(!registNursery)
+        cout << barraSublinhada()
+             << "Selecione um canteiro de " << viveiros[ind1].nome; wcout << L" para " << acao << endl;
+        cout << barraSublinhada();
+
+        Canteiro::mostrarListaCanteiros(viveiros[ind1].canteiros);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind2);
+
+        if(!validarIndice(ind2, viveiros[ind1].canteiros.size()))
+        {
+            return false;
+        }
+
+        system("cls");
+
+        return true;
+    }
+
+
+    static bool lerCanteiro(Canteiro& canteiro)
+    {
+        cout << barraSublinhada()
+             << "Digite um nome para o canteiro: ";
+        getline(cin >> ws, canteiro.nome);
+
+        cout << endl
+             << barraSublinhada()
+             << "Digite o tipo de muda plantada no " << canteiro.nome << ": ";
+        getline(cin >> ws, canteiro.tipo);
+
+        cout << endl
+             << barraSublinhada()
+             << "Digite a data de plantio deste canteiro" << endl;
+
+        if(!editarDataPlantio(canteiro.data, canteiro.adubagens))
+        {
+            return false;
+        }
+
+        cout << endl
+             << barraSublinhada()
+             << "Digite a quantidade de mudas plantadas neste canteiro: ";
+        lerNumero(canteiro.qntd);
+
+        return true;
+    }
+
+
+    void mostrarViveiros(vector<Viveiro>& viveiros)
+    {
+        system("cls");
+
+        if(viveiros.empty())
+        {
+            cout << barraSublinhada()
+                 << "Nenhum registro de viveiros encontrado." << endl
+                 << "Deseja registrar um novo viveiro?" << endl;
+
+            if(confirmar())
+            {
+                registrarViveiro(viveiros);
+            }
+
+            return;
+        }
+
+        cout << barraSublinhada();
+
+        Viveiro::mostrarListaViveiros(viveiros);
+
+        cout << barraSublinhada();
+        pressionarEnter();
+
+        system("cls");
+    }
+
+
+    void mostrarCanteiros(vector<Viveiro>& viveiros)
+    {
+        system("cls");
+
+        if(viveiros.empty())
         {
             cout << "Nenhum registro de viveiros ou canteiros encontrado." << endl
-                 << "Deseja registrar um novo viveiro para registrar um canteiro?      [1] - Sim" << endl;
-            wcout << L"                                                                  [2] - Não" << endl            
-                 << endl
-                 << L"Selecione uma opção: ";
-            cin >> op1;
+                 << "Deseja registrar um novo viveiro para registrar um canteiro?" << endl;
 
-            if(op1 == 1)
+            if(confirmar())
             {
-                registrarViveiro(viveiros, registNursery, numeroDeViveiros);
-                registrarCanteiro(viveiros, registNursery, registFlowerbed);
+                registrarViveiro(viveiros);
+                registrarCanteiro(viveiros);
             }
-            else if(op1 == 2)
-            {
-                system("cls");
-                cout << endl
-                     << "Retornando..." << endl
-                     << endl;
-            }
-            else
-            {
-                wcout << endl
-                      << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-            }          
+
+            return;
         }
-        else if(!registFlowerbed)
+        else if(!Viveiro::checarCanteiros(viveiros))
         {
             cout << "Nenhum registro de canteiros encontrado." << endl
-                 << "Deseja registrar um novo canteiro?     [1] - Sim" << endl;
-            wcout << L"                                       [2] - Não" << endl
-                  << L"Escolha uma opção: ";
-            cin >> op1;
-     
-            if(op1 == 1)
+                 << "Deseja registrar um novo canteiro?" << endl;
+
+            if(confirmar())
             {
-                registrarCanteiro(viveiros, registNursery, registFlowerbed);
+                registrarCanteiro(viveiros);
             }
-            else if(op1 == 2)
-            {
-                cout << endl
-                     << "Retornando..." << endl
-                     << endl;
-            }
-            else
-            {
-                wcout << endl
-                      << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-            }         
+
+            return;
         }
-        else
+
+        for(int i = 0; i < viveiros.size(); i++)
         {
-            for(int i = 0; i < viveiros.size(); i++)           
+            cout << barraSublinhada()
+                 << viveiros[i].nome << endl
+                 << endl;
+
+            if(viveiros[i].canteiros.empty())
             {
-                cout << clainUnderlineBar()
-                     << viveiros[i].nome << endl
-                     << endl
-                     ;
-
-                if(!viveiros[i].canteiros.size())
-                {
-                    cout << "      Viveiro sem registros de canteiros." << endl;
-
-                }
-                else
-                {
-                    for(int j = 0; j < viveiros[i].canteiros.size(); j++)
-                    {
-                        cout << j+1 << " -   " << viveiros[i].canteiros[j].nome << endl
-                             << "      Tipo de muda: " << viveiros[i].canteiros[j].tipo << endl
-                             << "      Quantidade de mudas: " << viveiros[i].canteiros[j].qntd << endl
-                             << "      Data de plantio: " << viveiros[i].canteiros[j].data << endl;
-
-                        for(int k = 0; k < viveiros[i].canteiros[j].adubagens.size(); k++)
-                        {
-                            cout << "      Adubagem " << k+1 << " - " << viveiros[i].canteiros[j].adubagens[k].tipoDeAdubo << " -> " <<  viveiros[i].canteiros[j].adubagens[k].dataDeAdubagem << endl;
-
-                        }
-
-                        cout << endl;
-                    }
-                }
-
-                cout << clainUnderlineBar();
-                wcout << L"Página "; cout << i+1 << " de " << viveiros.size() << endl; 
-                pressEnter();
-                system("cls");
+                cout << "      Viveiro sem registros de canteiros." << endl;
             }
 
-            cout << clainUnderlineBar();
+            for(int j = 0; j < viveiros[i].canteiros.size(); j++)
+            {
+                const Canteiro& canteiro = viveiros[i].canteiros[j];
+
+                cout << "[" << j+1 << "] - " << canteiro.nome << endl
+                     << "      Tipo de muda: " << canteiro.tipo << endl
+                     << "      Quantidade de mudas: " << canteiro.qntd << endl
+                     << "      Data de plantio: " << canteiro.data << endl;
+
+                for(int k = 0; k < canteiro.adubagens.size(); k++)
+                {
+                    cout << "      Adubagem " << k+1 << " - " << canteiro.adubagens[k].tipoDeAdubo << " -> " << canteiro.adubagens[k].dataDeAdubagem << endl;
+                }
+
+                cout << endl;
+            }
+
+            cout << barraSublinhada();
+            wcout << L"Página "; cout << i+1 << " de " << viveiros.size() << endl;
+            pressionarEnter();
+
+            system("cls");
         }
+    }
+
+
+    void editarCanteiro(vector<Viveiro>& viveiros)
+    {
+        int ind1, ind2, ind3;
+
+        system("cls");
+
+        if(!existemCanteiros(viveiros) || !escolherCanteiro(viveiros, ind1, ind2, L"edição"))
+        {
+            return;
+        }
+
+        Canteiro& canteiro = viveiros[ind1].canteiros[ind2];
+
+        cout << barraSublinhada()
+             << "Selecione um dado para ser alterado" << endl
+             << barraSublinhada()
+             << "[1] - Todos os dados" << endl
+             << "[2] - Nome: " << canteiro.nome << endl
+             << "[3] - Tipo: " << canteiro.tipo << endl
+             << "[4] - Data: " << canteiro.data << endl
+             << "[5] - Quantidade: " << canteiro.qntd << endl;
+
+        if(!canteiro.adubagens.empty())
+        {
+            cout << "[6] - Adubagens feitas: " << canteiro.adubagens.size() << endl;
+        }
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind3);
+
+        system("cls");
+
+        switch(ind3)
+        {
+            case 1:
+            {
+                Canteiro copia = canteiro;
+
+                if(!lerCanteiro(copia))
+                {
+                    return;
+                }
+
+                canteiro = copia;
+
+                system("cls");
+
+                cout << canteiro.nome << " alterado com sucesso!" << endl
+                     << endl;
+            break;
+            }
+
+            case 2:
+                cout << "Editando o nome de " << canteiro.nome << endl
+                     << endl
+                     << "Digite um novo nome: ";
+                getline(cin >> ws, canteiro.nome);
+
+                system("cls");
+
+                cout << "Nome alterado para " << canteiro.nome << endl
+                     << "com sucesso!" << endl
+                     << endl;
+            break;
+
+            case 3:
+                cout << "Editando o tipo de muda de " << canteiro.nome << endl
+                     << endl
+                     << "Digite um novo tipo: ";
+                getline(cin >> ws, canteiro.tipo);
+
+                system("cls");
+
+                cout << "Tipo alterado para " << canteiro.tipo << endl
+                     << "com sucesso!" << endl
+                     << endl;
+            break;
+
+            case 4:
+                cout << "Editando a data de plantio de " << canteiro.nome << endl
+                     << endl
+                     << "Digite uma nova data" << endl;
+
+                if(!editarDataPlantio(canteiro.data, canteiro.adubagens))
+                {
+                    return;
+                }
+
+                system("cls");
+
+                cout << "Data de plantio de " << canteiro.nome << " alterada para " << canteiro.data << endl
+                     << "com sucesso!" << endl
+                     << endl;
+            break;
+
+            case 5:
+                cout << "Editando a quantidade de mudas plantadas de " << canteiro.nome << endl
+                     << endl
+                     << "Digite uma quantidade: ";
+                lerNumero(canteiro.qntd);
+
+                system("cls");
+
+                cout << "Quantidade de mudas de " << canteiro.nome << " alterada para " << canteiro.qntd << endl
+                     << "com sucesso!" << endl
+                     << endl;
+            break;
+
+            case 6:
+                if(canteiro.adubagens.empty())
+                {
+                    opcaoInvalida();
+                    return;
+                }
+
+                cout << barraSublinhada()
+                     << "Selecione uma das adubagens feitas em " << canteiro.nome; wcout << L" para edição" << endl;
+                cout << barraSublinhada();
+
+                mostrarListaAdubagens(canteiro.adubagens);
+
+                cout << "[0] - Cancelar" << endl
+                     << barraSublinhada();
+                wcout << L"Selecione uma opção: ";
+                lerNumero(ind3);
+
+                if(!validarIndice(ind3, canteiro.adubagens.size()))
+                {
+                    return;
+                }
+
+                system("cls");
+
+                cout << "Editando a adubagem feita no dia " << canteiro.adubagens[ind3].dataDeAdubagem << " em " << canteiro.nome << endl
+                     << endl;
+                lerAdubagem(canteiro.adubagens[ind3], canteiro.data);
+
+                system("cls");
+
+                cout << "Adubagem feita no dia " << canteiro.adubagens[ind3].dataDeAdubagem << " em " << canteiro.nome << endl
+                     << "alterada com sucesso!" << endl
+                     << endl;
+            break;
+
+            case 0:
+                retornando();
+            return;
+
+            default:
+                opcaoInvalida();
+            return;
+        }
+
+        Canteiro::ordenarPorData(viveiros[ind1].canteiros);
+        salvarViveiros(viveiros);
+        pressionarEnter();
 
         system("cls");
     }
 
 
-    void editarCanteiro(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed)
-     {
-          system("cls");
-          int op1, op2, op3;     
-
-          if(!registNursery)
-          {
-               cout << "Nenhum registro de viveiros ou canteiros encontrado." << endl
-                    << "Retornando..." << endl
-                    << endl;         
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(!registFlowerbed)
-          {
-               cout << "Nenhum registro de canteiros encontrado." << endl
-                    << "Retornando..." << endl
-                    << endl;     
-               pressEnter();
-               system("cls");
-               return;
-          }
-          
-          cout << "Deseja editar um viveiro ou canteiro?" << endl;
-          
-          cout << clainUnderlineBar();
-          wcout << L"Selecione um viveiro para edição de canteiros" << endl;
-          cout << clainUnderlineBar(); 
-
-          Viveiro::mostrarListaViveiros(viveiros);   
-
-          cout << "[0] - Cancelar" << endl
-               << clainUnderlineBar();
-          wcout << L"Selecione uma opção: ";
-          cin >> op1;
-
-          if(op1 < 0 || op1 > viveiros.size())
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;                     
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(op1 == 0)
-          {
-               cout << endl
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(viveiros[op1-1].canteiros.size() == 0)
-          {
-               system("cls");
-               wcout << endl
-                    << L"O viveiro selecionado não tem registro de canteiros." << endl
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          
-          op1--;
-          system("cls"); 
-
-          cout << clainUnderlineBar()
-               << "Selecione um canteiro de " << viveiros[op1].nome;  wcout << L" Para edição" << endl;
-          cout << clainUnderlineBar();
-          
-          Canteiro::mostrarListaCanteiros(viveiros[op1].canteiros); 
-
-          cout << "0 - Cancelar" << endl
-               << clainUnderlineBar();
-          wcout << L"Selecione uma opção: ";
-          cin >> op2; 
-
-          if(op2 < 0 || op2 > viveiros[op1].canteiros.size())
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(op2 == 0)
-          {
-               cout << endl
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          
-          op2--;
-          system("cls");
-
-          cout << clainUnderlineBar()
-               << "Selecione um dado para ser alterado" << endl
-               << clainUnderlineBar()
-               << "[1] - Todos os dados" << endl
-               << "[2] - Nome: " << viveiros[op1].canteiros[op2].nome << endl
-               << "[3] - Tipo: " << viveiros[op1].canteiros[op2].tipo << endl
-               << "[4] - Data: " << viveiros[op1].canteiros[op2].data << endl
-               << "[5] - Quantidade: " << viveiros[op1].canteiros[op2].qntd << endl;  
-
-          if(viveiros[op1].canteiros[op2].qntAdubadas > 0)
-          {
-               cout << "[6] - Adubagens feitas: " << viveiros[op1].canteiros[op2].qntAdubadas << endl;
-          }
-          
-          cout << "[0] - Cancelar" << endl
-               << clainUnderlineBar();
-          wcout << L"Selecione uma opção: ";
-          cin >> op3;        
-
-          switch(op3)
-          {
-              case 1:
-              {
-                    Data novaData;
-
-                    cout << clainUnderlineBar() 
-                         << "Digite um novo nome para o  canteiro: ";
-                       getline(cin >> ws, viveiros[op1].canteiros[op2].nome);        
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Digite o tipo de muda plantada no " << viveiros[op1].canteiros[op2].nome << ": ";
-                    getline(cin >> ws, viveiros[op1].canteiros[op2].tipo);        
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Digite a data de plantio do canteiro deste canteiro " << endl
-                         << "dia: ";
-                    cin >> novaData.dia;    
-                    wcout << endl
-                          << L"Mês: ";
-                    cin >> novaData.mes;       
-                    cout << endl
-                         << "Ano: ";
-                    cin >> novaData.ano;  
-
-                    dataConversor(viveiros[op1].canteiros[op2].data, novaData);
-
-                    cout << endl
-                         << clainUnderlineBar()
-                         << "Digite a quantidade de mudas plantadas neste canteiro: ";
-                    cin >> viveiros[op1].canteiros[op2].qntd;
-
-                    system("cls");
-
-                    cout << viveiros[op1].canteiros[op2].nome << " alterado com sucesso!" << endl
-                         << endl;
-
-                    pressEnter();            
-               break;
-               }
-          
-              case 2:
-              {
-                    system("cls");
-                    string temp = viveiros[op1].canteiros[op2].nome;     
-
-                    cout << "Editando o nome de " << viveiros[op1].canteiros[op2].nome << endl
-                         << endl
-                         << "Digite um novo nome: ";
-                    getline(cin >> ws, viveiros[op1].canteiros[op2].nome);
-
-                    system("cls");
-                    cout << "Nome de " << temp << " alterado para " << viveiros[op1].canteiros[op2].nome << endl
-                         << "com sucesso!" << endl
-                         << endl;
-
-                    pressEnter();
-                    system("cls");
-               break;
-               }
-          
-              case 3:
-              {
-                    system("cls");
-                    string temp = viveiros[op1].canteiros[op2].tipo;   
-
-                    cout << "Editando o tipo de muda de " << viveiros[op1].canteiros[op2].nome << endl
-                         << endl
-                         << "Digite um novo tipo: ";
-                    getline(cin >> ws, viveiros[op1].canteiros[op2].tipo);
-
-                    system("cls");
-                    cout << "Tipo " << temp << " alterado para " << viveiros[op1].canteiros[op2].tipo << endl
-                         << "com sucesso!" << endl
-                         << endl;
-
-                    pressEnter();
-                    system("cls");
-               break;
-               }
-          
-              case 4:
-               {
-                    Data novadata;
-                    system("cls");  
-
-                    cout << "Editando a data de plantio de " << viveiros[op1].canteiros[op2].nome << endl
-                         << endl
-                         << "Digite uma nova data" << endl
-                         << "Dia: ";
-                    cin >> novadata.dia;
-                    wcout << endl
-                          << L"Mês: ";
-                    cin >> novadata.mes;
-                    cout << endl
-                         << "Ano: ";
-                    cin >> novadata.ano;  
-
-                    dataConversor(viveiros[op1].canteiros[op2].data, novadata);
-                    system("cls");   
-
-                    cout << "Data de plantio de " << viveiros[op1].canteiros[op2].nome << " alterado para " << viveiros[op1].canteiros[op2].data << endl
-                         << "Com sucesso!" << endl
-                         << endl;
-
-                    pressEnter();
-                    system("cls");
-               break;
-               }
-          
-               case 5:
-                    system("cls");
-
-                    cout << "Editando a quantidade de mudas plantadas de " << viveiros[op1].canteiros[op2].nome << endl
-                         << endl
-                         << "Digite uma quantidade: ";
-                    cin >> viveiros[op1].canteiros[op2].qntd;
-
-                    system("cls");
-                    cout << "Quantidade de mudas de " << viveiros[op1].canteiros[op2].nome << " alterado para " << viveiros[op1].canteiros[op2].qntd << endl
-                         << "com sucesso!" << endl
-                         << endl;
-
-                    pressEnter();
-                    system("cls");
-               break;
-
-              case 6:         
-                    system("cls");
-
-                    if(viveiros[op1].canteiros[op2].qntAdubadas <= 0)
-                    {
-                        wcout << L"Opção inválida!" << endl
-                              << "Retornando..." << endl
-                              << endl;
-                        pressEnter();
-                        system("cls");
-                        break;
-                    }
-
-                    Data novadata;
-          
-                    cout << clainUnderlineBar()
-                        << "Selecione uma das adubagens feitas em " << viveiros[op1].canteiros[op2].nome; wcout << L" para edição" << endl;
-                    cout << clainUnderlineBar();    
-          
-                    for(int i = 0; i < viveiros[op1].canteiros[op2].adubagens.size(); i++)
-                    {
-                         cout << "[" << i+1 << "] - " << viveiros[op1].canteiros[op2].adubagens[i].tipoDeAdubo << " - " <<  viveiros[op1].canteiros[op2].adubagens[i].dataDeAdubagem << endl;
-                    }
-               
-                    cout << "[0] - Cancelar" << endl
-                         <<  clainUnderlineBar();                             
-                    wcout << L"Selecione uma opção: ";
-                    cin >> op3; 
-                    if(op3 < 0 || op3 > viveiros[op1].canteiros[op2].adubagens.size())
-                    {
-                         wcout << endl
-                               << L"Opção inválida!" << endl
-                               << "Retornando..." << endl;
-                         pressEnter();
-                         system("cls");
-                         break;
-                    }
-                    else if(op3 == 0)
-                    {
-                         cout << "Retornando..." << endl
-                              << endl;
-                         pressEnter();
-                         system("cls");
-                         break;
-                    }
-               
-                    system("cls");
-                    op3--;  
-               
-                    cout << "Editando a adubagem feita no dia " << viveiros[op1].canteiros[op2].adubagens[op3].dataDeAdubagem << " em " << viveiros[op1].canteiros[op2].nome << endl
-                         << "Digite o tipo de adubo usado: ";
-                    getline(cin >> ws, viveiros[op1].canteiros[op2].adubagens[op3].tipoDeAdubo);
-                    cout << endl
-                         << "Digite a data de adubagem " << endl
-                         << "Dia: ";
-                    cin >> novadata.dia;
-                    wcout << L"Mês: ";
-                    cin >> novadata.mes;
-                    cout << "Ano: ";
-                    cin >> novadata.ano;   
-               
-                    dataConversor(viveiros[op1].canteiros[op2].adubagens[op3].dataDeAdubagem, novadata);
-                    system("cls");  
-               
-                    cout << "Adubagem feita no dia " << viveiros[op1].canteiros[op2].adubagens[op3].dataDeAdubagem << " em " << viveiros[op1].canteiros[op2].nome << endl
-                         << "alterada com sucesso!" << endl
-                         << endl;
-               
-                    pressEnter();
-                    system("cls");      
-               break;   
-
-               default:
-                    system("cls");
-
-                    wcout << L"Opção inválida!" << endl
-                          << "Retornando..." << endl
-                          << endl;
-
-                    pressEnter();
-                    system("cls");
-               break;
-             
-          }
-     }
-
-
-    void registrarViveiro(vector<Viveiro>& viveiros, bool& registNursery, int& numeroDeViveiros)
+    void registrarViveiro(vector<Viveiro>& viveiros)
     {
         Viveiro novoViveiro;
+
         system("cls");
 
-        cout << clainUnderlineBar()
+        cout << barraSublinhada()
              << "Digite um nome para o novo viveiro: ";
         getline(cin >> ws, novoViveiro.nome);
 
         viveiros.push_back(novoViveiro);
+        salvarViveiros(viveiros);
 
         system("cls");
 
-        registNursery = true;
-        numeroDeViveiros++;
-
-        cout << novoViveiro.nome << " Registrado com sucesso!" << endl
+        cout << novoViveiro.nome << " registrado com sucesso!" << endl
              << endl;
-             
-        pressEnter();
+        pressionarEnter();
+
         system("cls");
     }
 
 
-    void registrarCanteiro(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed)
-
+    void registrarCanteiro(vector<Viveiro>& viveiros)
     {
+        int ind = 0;
+        Canteiro novoCanteiro;
+
         system("cls");
 
-        int op{0};
-        bool viveiroRegistrado = false;
-        Canteiro novoCanteiro;
-        Data novaData;
-
-        if(!registNursery)
+        if(viveiros.empty())
         {
-            registrarViveiro(viveiros, registNursery, numeroDeViveiros);
-            viveiroRegistrado = true;
+            registrarViveiro(viveiros);
         }
-
-        if(!viveiroRegistrado)
+        else
         {
-            cout << clainUnderlineBar()
-                 << "Selecione um viveiro para registrar o canteiro: " << endl
-                 << endl;
-            
+            cout << barraSublinhada()
+                 << "Selecione um viveiro para registrar o canteiro:" << endl
+                 << barraSublinhada();
+
             for(int i = 0; i < viveiros.size(); i++)
             {
                 cout << "[" << i+1 << "] - " << viveiros[i].nome << endl;
             }
 
-            wcout << "[" << viveiros.size()+1 << "] - Registrar novo viveiro" << endl
-                  << "[0] - Cancelar" << endl
-                  << endl
-                  << L"Selecione uma opção: ";
-            cin >> op;
+            cout << "[" << viveiros.size()+1 << "] - Registrar novo viveiro" << endl
+                 << "[0] - Cancelar" << endl
+                 << barraSublinhada();
+            wcout << L"Selecione uma opção: ";
+            lerNumero(ind);
+
+            if(!validarIndice(ind, viveiros.size()+1))
+            {
+                return;
+            }
+            else if(ind == viveiros.size())
+            {
+                registrarViveiro(viveiros);
+            }
 
             system("cls");
-
-            if(op == 0)
-            {
-                cout << "Retornando..." << endl
-                     << endl;
-
-                pressEnter();
-                system("cls");
-                return;
-            }
-            else if(op < 0 || op > viveiros.size()+1)
-            {
-                wcout << L"Opção inválida!" << endl
-                      << "Retornando..." << endl
-                      << endl;
-
-                pressEnter();
-                system("cls");
-                return;
-            }
-            else if(op == viveiros.size()+1)
-            {
-                registrarViveiro(viveiros, registNursery, numeroDeViveiros);
-                op--;
-            }
-            else op--;
         }
-        
-        cout << clainUnderlineBar() 
-             << "Digite um nome para o novo canteiro: ";
-        getline(cin >> ws, novoCanteiro.nome);
 
-        cout << endl
-             << clainUnderlineBar()
-             << "Digite o tipo de muda plantada no " << novoCanteiro.nome << ": ";
-        getline(cin >> ws, novoCanteiro.tipo);
+        lerCanteiro(novoCanteiro);
 
-        cout << endl
-             << clainUnderlineBar()
-             << "Digite a data de plantio do canteiro deste canteiro " << endl
-             << "dia: ";
-        cin >> novaData.dia;
+        viveiros[ind].canteiros.push_back(novoCanteiro);
+        Canteiro::ordenarPorData(viveiros[ind].canteiros);
+        salvarViveiros(viveiros);
 
-        wcout << endl
-              << L"Mês: ";
-        cin >> novaData.mes;
-
-        cout << endl
-             << "Ano: ";
-        cin >> novaData.ano;
-
-        dataConversor(novoCanteiro.data, novaData);
-
-        cout << endl
-             << clainUnderlineBar()
-             << "Digite a quantidade de mudas plantadas neste canteiro: ";
-        cin >> novoCanteiro.qntd;
-
-        viveiros[op].canteiros.push_back(novoCanteiro);
         system("cls");
 
-        cout << novoCanteiro.nome << " foi registrado no " << viveiros[op].nome << " Com sucesso!" << endl
+        cout << novoCanteiro.nome << " foi registrado no " << viveiros[ind].nome << " com sucesso!" << endl
              << endl;
+        pressionarEnter();
 
-        registFlowerbed = true;
-        viveiros[op].numeroDeCanteiros++;
-        pressEnter();
         system("cls");
     }
 
 
-    void registrarAdubagem(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed)
+    void registrarAdubagem(vector<Viveiro>& viveiros)
     {
+        int ind1, ind2;
+        Adubo novaAdubagem;
+
         system("cls");
 
-        Adubo novaAdubagem;
-        Data novaData;
-        int op1, op2;
-
-        if(!registNursery)
+        if(!existemCanteiros(viveiros) || !escolherCanteiro(viveiros, ind1, ind2, L"registro de adubagem"))
         {
-            cout << "Nenhum registro de viveiros ou canteiros encontrado." << endl
-                 << "Retornando..." << endl
-                 << endl;
-
-            pressEnter();
-            system("cls");
-            return;
-        }
-        else if(!registFlowerbed)
-        {
-            cout << "Nenhum registro de canteiros encontrado." << endl
-                 << "Retornando..." << endl
-                 << endl;
-
-            pressEnter();
-            system("cls");
             return;
         }
 
-        cout << clainUnderlineBar();
-        wcout << L"Selecione um viveiro para o registro de adubagem" << endl;
-        cout << clainUnderlineBar();
+        Canteiro& canteiro = viveiros[ind1].canteiros[ind2];
+
+        cout << "Registrando adubagem em " << canteiro.nome << endl
+             << endl;
+        lerAdubagem(novaAdubagem, canteiro.data);
+
+        canteiro.adubagens.push_back(novaAdubagem);
+        salvarViveiros(viveiros);
+
+        system("cls");
+
+        cout << "Adubagem registrada em " << canteiro.nome << endl
+             << "realizada no dia " << novaAdubagem.dataDeAdubagem << " foi registrada com sucesso!" << endl
+             << endl;
+        pressionarEnter();
+
+        system("cls");
+    }
+
+
+    void excluirCanteiro(vector<Viveiro>& viveiros)
+    {
+        int ind1, ind2;
+
+        system("cls");
+
+        if(!existemCanteiros(viveiros) || !escolherCanteiro(viveiros, ind1, ind2, L"exclusão"))
+        {
+            return;
+        }
+
+        cout << barraSublinhada();
+        wcout << L"Tem certeza que deseja excluir "; cout << viveiros[ind1].canteiros[ind2].nome << endl
+              << "de " << viveiros[ind1].nome << "?" << endl;
+
+        if(!confirmar())
+        {
+            return;
+        }
+
+        system("cls");
+
+        cout << viveiros[ind1].canteiros[ind2].nome; wcout << L" foi excluído com sucesso!" << endl
+             << endl;
+
+        viveiros[ind1].canteiros.erase(viveiros[ind1].canteiros.begin() + ind2);
+        salvarViveiros(viveiros);
+
+        pressionarEnter();
+
+        system("cls");
+    }
+
+
+    void excluirViveiro(vector<Viveiro>& viveiros)
+    {
+        int ind;
+
+        system("cls");
+
+        if(viveiros.empty())
+        {
+            avisarSemRegistro("viveiros ou canteiros");
+            return;
+        }
+
+        wcout << L"Atenção: excluir um viveiro irá excluir todos os canteiros do mesmo!" << endl
+              << endl;
+        pressionarEnter();
+
+        system("cls");
+
+        cout << barraSublinhada();
+        wcout << L"Selecione um viveiro para a exclusão" << endl;
+        cout << barraSublinhada();
 
         Viveiro::mostrarListaViveiros(viveiros);
 
-        cout << "[0] Cancelar" << endl
-             << clainUnderlineBar();
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
         wcout << L"Selecione uma opção: ";
-        cin >> op1;
+        lerNumero(ind);
 
-        if(op1 < 0 || op1 > viveiros.size())
+        if(!validarIndice(ind, viveiros.size()))
         {
-            wcout << endl
-                  << L"Opção inválida!" << endl
-                  << "Retornando..." << endl
-                  << endl;
-            pressEnter();
-            system("cls");
-            return;
-        }
-        else if(op1 == 0)
-        {
-            cout << endl
-                 << "Retornando..." << endl
-                 << endl;
-            pressEnter();
-            system("cls");
-            return;
-        }
-        else if(viveiros[op1-1].canteiros.size() == 0)
-        {
-            system("cls");
-            wcout << endl
-                 << L"O viveiro selecionado não tem registro de canteiros." << endl
-                 << "Retornando..." << endl
-                 << endl;
-            pressEnter();
-            system("cls");
             return;
         }
 
-        op1--;
         system("cls");
 
-        cout << clainUnderlineBar()
-             << "Selecione um canteiro de " << viveiros[op1].nome;  wcout << L" Para registrar a adubagem" << endl;
-        cout << clainUnderlineBar();
-        
-        Canteiro::mostrarListaCanteiros(viveiros[op1].canteiros);
+        wcout << L"Tem certeza que deseja excluir "; cout << viveiros[ind].nome << "?" << endl;
 
-        cout << "0 - Cancelar" << endl
-             << clainUnderlineBar();
-        wcout << L"Selecione uma opção: ";
-        cin >> op2;
-
-        if(op2 < 0 || op2 > viveiros[op1].canteiros.size())
+        if(!confirmar())
         {
-            wcout << endl
-                  << L"Opção inválida!" << endl
-                  << "Retornando..." << endl
-                  << endl;
-            pressEnter();
-            system("cls");
-            return;
-        }
-        else if(op2 == 0)
-        {
-            cout << endl
-                 << "Retornando..." << endl
-                 << endl;
-            pressEnter();
-            system("cls");
             return;
         }
 
-        op2--;
         system("cls");
 
-        cout << "registrando adubagem em " << viveiros[op1].canteiros[op2].nome << endl
-             << endl
-             << "Digite o tipo de adubo usado no canteiro: "; 
-        getline(cin >> ws, novaAdubagem.tipoDeAdubo);
-        cout << endl
-             << "Digite a data de adubagem" << endl
-             << "Dia: ";
-        cin >> novaData.dia;
-        wcout << endl
-              << L"Mês: ";
-        cin >> novaData.mes;
-        cout << endl
-             << "Ano: ";
-        cin >> novaData.ano;
-
-        dataConversor(novaAdubagem.dataDeAdubagem, novaData);
-        viveiros[op1].canteiros[op2].adubagens.push_back(novaAdubagem);
-        viveiros[op1].canteiros[op2].qntAdubadas++;
-        system("cls");
-
-        cout << "Adubagem registrada em " << viveiros[op1].canteiros[op2].nome << endl
-             << "realizada no dia " << viveiros[op1].canteiros[op2].adubagens[viveiros[op1].canteiros[op2].qntAdubadas-1].dataDeAdubagem << " foi registrada com sucesso!" << endl
+        cout << viveiros[ind].nome; wcout << L" excluído com sucesso!" << endl
              << endl;
-        pressEnter();
+
+        viveiros.erase(viveiros.begin() + ind);
+        salvarViveiros(viveiros);
+
+        pressionarEnter();
+
         system("cls");
-     }
-
-
-     void excluirCanteiro(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed)
-     {
-          system("cls");
-          int op1, op2, op3;
-
-          if(!registNursery)
-          {
-               cout << "Nenhum registro de viveiros ou canteiros encontrado." << endl
-                    << "Retornando..." << endl
-                    << endl;         
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(!registFlowerbed)
-          {
-               cout << "Nenhum registro de canteiros encontrado." << endl
-                    << "Retornando..." << endl
-                    << endl;  
-               pressEnter();
-               system("cls");
-               return;
-          }
-
-          cout << clainUnderlineBar();
-          wcout << L"Selecione um viveiro para a exclusão de um canteiro" << endl;
-          cout << clainUnderlineBar();
-
-          Viveiro::mostrarListaViveiros(viveiros);
-
-          cout << "[0] - Cancelar" << endl
-                << clainUnderlineBar();
-          wcout << L"Selecione uma opção: ";
-          cin >> op1;
-
-          if(op1 < 0 || op1 > viveiros.size())
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(op1 == 0)
-          {
-               cout << endl
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(viveiros[op1-1].canteiros.empty())
-          {
-               cout << endl
-                    << "Nenhum registro de canteiros encontrado em " << viveiros[op1-1].nome << endl;
-               wcout << L"Cancelando operação..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-
-          op1--;
-          system("cls");
-
-          cout << clainUnderlineBar()
-               << "Selecione um canteiro de " << viveiros[op1].nome; wcout << L" para excluír" << endl;
-          cout << clainUnderlineBar();
-
-          Canteiro::mostrarListaCanteiros(viveiros[op1].canteiros);
-          cout << "[0] - Cancelar" << endl;
-
-          cout << clainUnderlineBar();
-          wcout << L"Escolha uma opção: ";
-          cin >> op2;
-
-          if(op2 < 0 || op2 > viveiros[op1].canteiros.size())
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(op2 == 0)
-          {
-               cout << endl
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-
-          op2--;
-          system("cls");
-
-          wcout << L"Tem certeza que deseja excluír "; cout << viveiros[op1].canteiros[op2].nome << endl
-                << "de " << viveiros[op1].nome << "?" << endl
-                << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Selecione uma opção: ";
-          cin >> op3;
-
-          if(op3 == 1)
-          {
-               string canteiroDelNome = viveiros[op1].canteiros[op2].nome;
-               viveiros[op1].canteiros.erase(viveiros[op1].canteiros.begin()+op2);
-               registFlowerbed = Viveiro::checarCanteiros(&viveiros);
-
-               system("cls");
-
-               cout << canteiroDelNome; wcout << L" foi excluído com sucesso!" << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-          }
-          else if(op3 == 2)
-          {              
-               wcout <<endl
-                     << L"Cancelando operação" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-          }
-          else
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-     }
-
-
-     void excluirViveiro(vector<Viveiro>& viveiros, bool& registNursery, bool& registFlowerbed, int& numeroDeViveiros)
-     {
-          system("cls");
-          int op1, op2;
-
-          if(!registNursery)
-          {
-               cout << "Nenhum registro de viveiros ou canteiros encontrado." << endl
-                    << "Retornando..." << endl
-                    << endl;
-               
-               pressEnter();
-               system("cls");
-               return;
-          }
-
-          system("cls");
-          wcout << L"Atenção: excluír um viveiro irá excluír todos os canteiros do mesmo!" << endl
-                << endl;
-          pressEnter();
-          system("cls");
-
-          cout << clainUnderlineBar();
-          wcout << L"Selecione um viveiro para a exclusão" << endl;
-          cout << clainUnderlineBar();
-
-          Viveiro::mostrarListaViveiros(viveiros);
-
-          cout << clainUnderlineBar()
-               << "[0] - Cancelar" << endl
-               << endl;
-          wcout << L"Selecione uma opção: ";
-          cin >> op1;
-
-          if(op1 < 0 || op1 > viveiros.size())
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          else if(op1 == 0)
-          {
-               cout << endl 
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-               return;
-          }
-          
-          op1--;
-          system("cls");
-
-          wcout << L"Tem certeza que deseja excluír "; cout << viveiros[op1].nome << "?" << endl
-                << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << "Selecione uma opção: ";
-          cin >> op2;
-
-          if(op2 == 1)
-          {
-               string viveiroDelNome = viveiros[op1].nome;
-               viveiros.erase(viveiros.begin()+op1);
-               registNursery = !viveiros.empty();
-               registFlowerbed = Viveiro::checarCanteiros(&viveiros);
-               numeroDeViveiros--;
-               system("cls");
-
-               cout << viveiroDelNome; wcout << L" excluído com sucesso!" << endl
-                     << endl;
-               pressEnter();
-               system("cls");             
-          }
-          else if(op2 == 2)
-          {
-               cout << endl 
-                    << "Retornando..." << endl
-                    << endl;
-               pressEnter();
-               system("cls");
-          }
-          else
-          {
-               wcout << endl
-                     << L"Opção inválida!" << endl
-                     << "Retornando..." << endl
-                     << endl;
-               pressEnter();
-               system("cls");
-          }
-     }   
+    }
 }

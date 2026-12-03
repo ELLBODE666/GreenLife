@@ -1,18 +1,20 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#include <commdlg.h>
+#include <shellapi.h>
+#include <ctime>
+
+#include <fstream>
+
 #include "../headers/functions_load.hpp"
 using namespace std;
-namespace fs = filesystem;
 
-namespace funcFile
+namespace funcArquivo
 {
     void verificarPastaData()
     {
-        fs::path caminhoData = fs::current_path().parent_path() / "data";
-
-        if(!fs::exists(caminhoData))
-        {
-            fs::create_directories(caminhoData);
-                
-        }
+        fs::create_directories(fs::current_path().parent_path() / "data");
     }
 
 
@@ -28,7 +30,7 @@ namespace funcFile
 
         OPENFILENAMEW ofn;
         ZeroMemory(&ofn, sizeof(ofn));
-    
+
         ofn.lStructSize = sizeof(ofn);
         ofn.hwndOwner   = GetForegroundWindow();
         ofn.lpstrFilter = L"Imagens\0*.jpg;*.jpeg;*.png;*.bmp;*.gif\0Todos os arquivos\0*.*\0";
@@ -36,55 +38,51 @@ namespace funcFile
         ofn.nMaxFile    = MAX_PATH;
         ofn.lpstrTitle  = L"Selecione a foto do quadro";
         ofn.Flags       = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-    
+
         if(!GetOpenFileNameW(&ofn))
         {
-             return "";
+            return "";
         }
-        
+
         fs::path origem(caminho);
-        
-        error_code ec;
         fs::path pasta = verificarPastaImagens();
-        
-        fs::create_directories(pasta, ec);
-        
+        error_code erro;
+
+        fs::create_directories(pasta, erro);
+
         char marca[32];
         time_t agora = time(nullptr);
         strftime(marca, sizeof(marca), "%Y%m%d_%H%M%S", localtime(&agora));
-        
+
         string extensao = origem.extension().string();
         string nome = string("quadro_") + marca + extensao;
-        
-        int contador = 1;
-        while(fs::exists(pasta / nome, ec))
+
+        for(int contador = 1; fs::exists(pasta / nome, erro); contador++)
         {
-             nome = string("quadro_") + marca + "_" + to_string(contador) + extensao;
-             contador++;
+            nome = string("quadro_") + marca + "_" + to_string(contador) + extensao;
         }
-        
-        fs::copy_file(origem, pasta / nome, ec);
-        if(ec)
+
+        fs::copy_file(origem, pasta / nome, erro);
+
+        if(erro)
         {
-             return "";
+            return "";
         }
-        
+
         return nome;
     }
 
 
     bool abrirImagem(const string& nomeArquivo)
     {
-        if(nomeArquivo.empty())
-        {
-             return false;
-        }
-        error_code ec;
+        error_code erro;
         fs::path caminho = verificarPastaImagens() / nomeArquivo;
-        if(!fs::exists(caminho, ec))
+
+        if(nomeArquivo.empty() || !fs::exists(caminho, erro))
         {
-             return false;
+            return false;
         }
+
         HINSTANCE resultado = ShellExecuteW(nullptr, L"open", caminho.wstring().c_str(),
                                             nullptr, nullptr, SW_SHOWNORMAL);
         return reinterpret_cast<INT_PTR>(resultado) > 32;
@@ -93,220 +91,271 @@ namespace funcFile
 
     void apagarImagem(const string& nomeArquivo)
     {
-        if(nomeArquivo.empty())
+        error_code erro;
+
+        if(!nomeArquivo.empty())
         {
-             return;
+            fs::remove(verificarPastaImagens() / nomeArquivo, erro);
         }
-        error_code ec;
-        fs::remove(verificarPastaImagens() / nomeArquivo, ec);
     }
 
 
-    void salvarQuadro(vector<Planta>& plantas, bool& regist, int& numeroDeQuadros)
+    void salvarQuadro(const vector<Planta>& plantas)
     {
         verificarPastaData();
 
-        numeroDeQuadros = plantas.size();
+        ofstream arquivoSaida("../data/plants_data.txt");
 
-        if(plantas.empty())
+        if(arquivoSaida.is_open())
         {
-            registPlant = false;
-        }
+            arquivoSaida << !plantas.empty() << endl
+                         << plantas.size() << endl
+                         << endl;
 
-        ofstream outfile("../data/plants_data.txt");
-
-        if(outfile.is_open())
-        {
-            outfile << regist << endl;
-            outfile << numeroDeQuadros << endl
-                    << endl;
-
-            for(int i = 0; i < numeroDeQuadros; i++)
+            for(const auto& planta : plantas)
             {
-                outfile << plantas[i].nome << endl;
-                outfile << plantas[i].tipo << endl;
-                outfile << plantas[i].fullData << endl;
-                outfile << plantas[i].quantidade << endl;
-                outfile << plantas[i].qntAdubadas << endl;
-                
-                for(int j = 0; j < plantas[i].qntAdubadas; j++)
+                arquivoSaida << planta.nome << endl
+                             << planta.tipo << endl
+                             << planta.data << endl
+                             << planta.quantidade << endl
+                             << planta.adubagens.size() << endl;
+
+                for(const auto& adubagem : planta.adubagens)
                 {
-                    outfile << plantas[i].adubagens[j].tipoDeAdubo << endl;
-                    outfile << plantas[i].adubagens[j].dataDeAdubagem << endl;
+                    arquivoSaida << adubagem.tipoDeAdubo << endl
+                                 << adubagem.dataDeAdubagem << endl;
                 }
-                
-                outfile << plantas[i].imagem << endl;
+
+                arquivoSaida << planta.imagem << endl;
             }
-            outfile.close();
+
+            arquivoSaida.close();
         }
-        else cout << "Erro ao abrir arquivos de salvamento!" << endl;
+        else cout << "Erro ao abrir arquivos de salvamento!" << endl << endl;
     }
 
 
-    void carregarQuadro(vector<Planta>& plantas, bool& regist, int& numeroDeQuadros)
+    void carregarQuadro(vector<Planta>& plantas)
     {
         verificarPastaData();
 
-        ifstream infile("../data/plants_data.txt");
+        ifstream arquivoEntrada("../data/plants_data.txt");
 
-        if(infile.is_open())
+        if(arquivoEntrada.is_open())
         {
-            infile >> regist;
-            infile >> numeroDeQuadros;
-            infile.ignore();
-
             string linhaVazia;
-            getline(infile, linhaVazia);
-            
+            int numeroDeQuadros;
+            int numeroDeAdubagens;
+
+            getline(arquivoEntrada, linhaVazia);
+            arquivoEntrada >> numeroDeQuadros;
+            arquivoEntrada.ignore();
+            getline(arquivoEntrada, linhaVazia);
+
             for(int i = 0; i < numeroDeQuadros; i++)
             {
                 Planta novoQuadro;
 
-                getline(infile, novoQuadro.nome);
-                getline(infile, novoQuadro.tipo);
-                getline(infile, novoQuadro.fullData);
-                infile >> novoQuadro.quantidade;
-                infile >> novoQuadro.qntAdubadas;
-                infile.ignore();
+                getline(arquivoEntrada, novoQuadro.nome);
+                getline(arquivoEntrada, novoQuadro.tipo);
+                getline(arquivoEntrada, novoQuadro.data);
+                arquivoEntrada >> novoQuadro.quantidade;
+                arquivoEntrada >> numeroDeAdubagens;
+                arquivoEntrada.ignore();
 
-                for(int j = 0; j < novoQuadro.qntAdubadas; j++)
+                novoQuadro.adubagens.resize(numeroDeAdubagens);
+
+                for(auto& adubagem : novoQuadro.adubagens)
                 {
-                    Adubo adubo;
-                    getline(infile, adubo.tipoDeAdubo);
-                    getline(infile, adubo.dataDeAdubagem);
-                    novoQuadro.adubagens.push_back(adubo);
+                    getline(arquivoEntrada, adubagem.tipoDeAdubo);
+                    getline(arquivoEntrada, adubagem.dataDeAdubagem);
                 }
 
-                getline(infile, novoQuadro.imagem);
+                getline(arquivoEntrada, novoQuadro.imagem);
                 plantas.push_back(novoQuadro);
-
-                if (i > numeroDeQuadros - 1)
-                {
-                    getline(infile, linhaVazia);
-                }
             }
-            infile.close();
+
+            Planta::ordenarPorData(plantas);
+            arquivoEntrada.close();
         }
         else
         {
             wcout << L"Não há registros de quadros. Criando um novo arquivo de registros" << endl
                   << endl;
-        };
+        }
     }
 
 
-    void salvarListaClientes(vector<Cliente>& clientes, bool& registClient, int& numeroDeClientes)
+    void salvarViveiros(const vector<Viveiro>& viveiros)
     {
         verificarPastaData();
 
-        numeroDeClientes = clientes.size();
+        ofstream arquivoSaida("../data/nursery_data.txt");
 
-        ofstream outfile("../data/clients_data.txt");
-
-        if(outfile.is_open())
+        if(arquivoSaida.is_open())
         {
-            outfile << registClient << endl
-                    << numeroDeClientes << endl
-                    << endl;
+            arquivoSaida << !viveiros.empty() << endl
+                         << Viveiro::checarCanteiros(viveiros) << endl
+                         << viveiros.size() << endl
+                         << endl;
 
-            for(int i = 0; i < numeroDeClientes; i++)
+            for(const auto& viveiro : viveiros)
             {
-                outfile << clientes[i].nome << endl
-                        << clientes[i].contato << endl
-                        << clientes[i].divida << endl
-                        << clientes[i].numVendas << endl;
+                arquivoSaida << viveiro.nome << endl
+                             << viveiro.canteiros.size() << endl;
 
-                if(i < numeroDeClientes -1)
+                for(const auto& canteiro : viveiro.canteiros)
                 {
-                    outfile << endl;
+                    arquivoSaida << canteiro.nome << endl
+                                 << canteiro.tipo << endl
+                                 << canteiro.data << endl
+                                 << canteiro.qntd << endl
+                                 << canteiro.adubagens.size() << endl;
+
+                    for(const auto& adubagem : canteiro.adubagens)
+                    {
+                        arquivoSaida << adubagem.tipoDeAdubo << endl
+                                     << adubagem.dataDeAdubagem << endl;
+                    }
                 }
             }
 
-            outfile.close();
+            arquivoSaida.close();
+        }
+        else cout << "Erro ao abrir arquivos de salvamento!" << endl << endl;
+    }
+
+
+    void carregarViveiros(vector<Viveiro>& viveiros)
+    {
+        verificarPastaData();
+
+        ifstream arquivoEntrada("../data/nursery_data.txt");
+
+        if(arquivoEntrada.is_open())
+        {
+            string linhaVazia;
+            int numeroDeViveiros;
+            int numeroDeCanteiros;
+            int numeroDeAdubagens;
+
+            getline(arquivoEntrada, linhaVazia);
+            getline(arquivoEntrada, linhaVazia);
+            arquivoEntrada >> numeroDeViveiros;
+            arquivoEntrada.ignore();
+            getline(arquivoEntrada, linhaVazia);
+
+            for(int i = 0; i < numeroDeViveiros; i++)
+            {
+                Viveiro novoViveiro;
+
+                getline(arquivoEntrada, novoViveiro.nome);
+                arquivoEntrada >> numeroDeCanteiros;
+                arquivoEntrada.ignore();
+
+                for(int j = 0; j < numeroDeCanteiros; j++)
+                {
+                    Canteiro novoCanteiro;
+
+                    getline(arquivoEntrada, novoCanteiro.nome);
+                    getline(arquivoEntrada, novoCanteiro.tipo);
+                    getline(arquivoEntrada, novoCanteiro.data);
+                    arquivoEntrada >> novoCanteiro.qntd;
+                    arquivoEntrada >> numeroDeAdubagens;
+                    arquivoEntrada.ignore();
+
+                    novoCanteiro.adubagens.resize(numeroDeAdubagens);
+
+                    for(auto& adubagem : novoCanteiro.adubagens)
+                    {
+                        getline(arquivoEntrada, adubagem.tipoDeAdubo);
+                        getline(arquivoEntrada, adubagem.dataDeAdubagem);
+                    }
+
+                    novoViveiro.canteiros.push_back(novoCanteiro);
+                }
+
+                Canteiro::ordenarPorData(novoViveiro.canteiros);
+                viveiros.push_back(novoViveiro);
+            }
+
+            arquivoEntrada.close();
         }
         else
         {
-            cout << "Erro ao abrir arquivos de salvamento!" << endl;
+            wcout << L"Não há registros de viveiros. Criando um novo arquivo de registros" << endl
+                  << endl;
         }
     }
 
 
-    void salvarVendas(vector<Cliente>& clientes, bool& registClient, bool& registSell)
+    void salvarListaClientes(const vector<Cliente>& clientes)
     {
         verificarPastaData();
 
-        if(registClient)
+        ofstream arquivoSaida("../data/clients_data.txt");
+
+        if(arquivoSaida.is_open())
         {
-            ofstream outfile("../data/vendas_data.txt");
+            arquivoSaida << !clientes.empty() << endl
+                         << clientes.size() << endl
+                         << endl;
 
-            if(outfile.is_open())
+            for(int i = 0; i < clientes.size(); i++)
             {
-                outfile << registSell << endl
-                        << endl;
+                arquivoSaida << clientes[i].nome << endl
+                             << clientes[i].contato << endl
+                             << clientes[i].divida << endl
+                             << clientes[i].vendas.size() << endl;
 
-                for(int i = 0; i < clientes.size(); i++)
+                if(i < clientes.size() - 1)
                 {
-                    for(auto venda : clientes[i].vendas)
-                    {
-                        outfile << venda.fullData << endl
-                                << venda.observacao << endl
-                                << venda.valorGeral << endl
-                                << venda.desconto << endl
-                                << venda.valorPago << endl
-                                << venda.saldoDevedor << endl
-                                << venda.numPlantas << endl
-                                << endl;
-
-                        for(auto planta : venda.plantasVendidas)
-                        {
-                            outfile << planta.nome << endl
-                                    << planta.poteUsado << endl
-                                    << planta.quantidade << endl
-                                    << planta.valor << endl
-                                    << endl;
-                        }                    
-                    }
+                    arquivoSaida << endl;
                 }
-                
-                outfile.close();
             }
+
+            arquivoSaida.close();
         }
+        else cout << "Erro ao abrir arquivos de salvamento!" << endl;
     }
 
 
-    void carregarListaClientes(vector<Cliente>& clientes, bool& registClient, int& numeroDeClientes)
+    void carregarListaClientes(vector<Cliente>& clientes)
     {
         verificarPastaData();
 
-        ifstream infile("../data/clients_data.txt");
+        ifstream arquivoEntrada("../data/clients_data.txt");
 
-        if(infile.is_open())
+        if(arquivoEntrada.is_open())
         {
             string linhaVazia;
+            int numeroDeClientes;
+            int numeroDeVendas;
 
-            infile >> registClient;
-            infile >> numeroDeClientes;
-            infile.ignore();
-
-            getline(infile, linhaVazia);
+            getline(arquivoEntrada, linhaVazia);
+            arquivoEntrada >> numeroDeClientes;
+            arquivoEntrada.ignore();
+            getline(arquivoEntrada, linhaVazia);
 
             clientes.resize(numeroDeClientes);
 
             for(int i = 0; i < numeroDeClientes; i++)
             {
-                getline(infile, clientes[i].nome);
-                getline(infile, clientes[i].contato);
-                infile >> clientes[i].divida;
-                infile >> clientes[i].numVendas;
-                infile.ignore();
-                
-                if(i < numeroDeClientes -1)
+                getline(arquivoEntrada, clientes[i].nome);
+                getline(arquivoEntrada, clientes[i].contato);
+                arquivoEntrada >> clientes[i].divida;
+                arquivoEntrada >> numeroDeVendas;
+                arquivoEntrada.ignore();
+
+                clientes[i].vendas.resize(numeroDeVendas);
+
+                if(i < numeroDeClientes - 1)
                 {
-                    getline(infile, linhaVazia);
+                    getline(arquivoEntrada, linhaVazia);
                 }
             }
 
-            infile.close();
+            arquivoEntrada.close();
         }
         else
         {
@@ -316,58 +365,106 @@ namespace funcFile
     }
 
 
-    void carregarVendas(vector<Cliente>& clientes, bool& registClient, bool& registSell)
+    void salvarVendas(const vector<Cliente>& clientes)
     {
         verificarPastaData();
-               
-        ifstream infile("../data/vendas_data.txt");
 
-        if(registClient)
+        if(!clientes.empty())
         {
-            if(infile.is_open())
+            ofstream arquivoSaida("../data/vendas_data.txt");
+
+            if(arquivoSaida.is_open())
             {
-                string linhaVazia;
+                arquivoSaida << Cliente::verificarVendas(clientes) << endl
+                             << endl;
 
-                infile >> registSell;
-                infile.ignore();
-                getline(infile, linhaVazia);
-
-                for(int i = 0; i < clientes.size(); i++)
+                for(const auto& cliente : clientes)
                 {
-                    for(int j = 0; j < clientes[i].numVendas; j++)
+                    for(const auto& venda : cliente.vendas)
                     {
-                        clientes[i].vendas.resize(clientes[i].numVendas);
+                        arquivoSaida << venda.data << endl
+                                     << venda.observacao << endl
+                                     << venda.valorGeral << endl
+                                     << venda.desconto << endl
+                                     << venda.valorPago << endl
+                                     << venda.saldoDevedor << endl
+                                     << venda.plantasVendidas.size() << endl
+                                     << endl;
 
-                        getline(infile, clientes[i].vendas[j].fullData);
-                        getline(infile, clientes[i].vendas[j].observacao);
-                        infile >> clientes[i].vendas[j].valorGeral;
-                        infile >> clientes[i].vendas[j].desconto;
-                        infile >> clientes[i].vendas[j].valorPago;
-                        infile >> clientes[i].vendas[j].saldoDevedor;
-                        infile >> clientes[i].vendas[j].numPlantas;
-                        infile.ignore();
-                        getline(infile, linhaVazia);
-
-                        for(int k = 0; k < clientes[i].vendas[j].numPlantas; k++)
+                        for(const auto& planta : venda.plantasVendidas)
                         {
-                            clientes[i].vendas[j].plantasVendidas.resize(clientes[i].vendas[j].numPlantas);
-
-                            getline(infile, clientes[i].vendas[j].plantasVendidas[k].nome);
-                            getline(infile, clientes[i].vendas[j].plantasVendidas[k].poteUsado);
-                            infile >> clientes[i].vendas[j].plantasVendidas[k].quantidade;
-                            infile >> clientes[i].vendas[j].plantasVendidas[k].valor;
-                            infile.ignore();
-                            getline(infile, linhaVazia);
+                            arquivoSaida << planta.nome << endl
+                                         << planta.poteUsado << endl
+                                         << planta.quantidade << endl
+                                         << planta.valor << endl
+                                         << endl;
                         }
                     }
                 }
 
-                infile.close();
+                arquivoSaida.close();
+            }
+        }
+    }
+
+
+    void carregarVendas(vector<Cliente>& clientes)
+    {
+        verificarPastaData();
+
+        ifstream arquivoEntrada("../data/vendas_data.txt");
+
+        if(!clientes.empty())
+        {
+            if(arquivoEntrada.is_open())
+            {
+                string linhaVazia;
+                int numeroDePlantas;
+
+                getline(arquivoEntrada, linhaVazia);
+                getline(arquivoEntrada, linhaVazia);
+
+                for(auto& cliente : clientes)
+                {
+                    for(auto& venda : cliente.vendas)
+                    {
+                        getline(arquivoEntrada, venda.data);
+                        getline(arquivoEntrada, venda.observacao);
+                        arquivoEntrada >> venda.valorGeral;
+                        arquivoEntrada >> venda.desconto;
+                        arquivoEntrada >> venda.valorPago;
+                        arquivoEntrada >> venda.saldoDevedor;
+                        arquivoEntrada >> numeroDePlantas;
+                        arquivoEntrada.ignore();
+                        getline(arquivoEntrada, linhaVazia);
+
+                        venda.plantasVendidas.resize(numeroDePlantas);
+
+                        for(auto& planta : venda.plantasVendidas)
+                        {
+                            getline(arquivoEntrada, planta.nome);
+                            getline(arquivoEntrada, planta.poteUsado);
+                            arquivoEntrada >> planta.quantidade;
+                            arquivoEntrada >> planta.valor;
+                            arquivoEntrada.ignore();
+                            getline(arquivoEntrada, linhaVazia);
+                        }
+                    }
+
+                    Venda::ordenarPorData(cliente.vendas);
+                }
+
+                arquivoEntrada.close();
             }
             else
             {
+                for(auto& cliente : clientes)
+                {
+                    cliente.vendas.clear();
+                }
+
                 wcout << L"Não há registros de vendas, criando novo registro." << endl
-                  << endl;
+                      << endl;
             }
         }
     }

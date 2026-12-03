@@ -3,334 +3,247 @@
 #include "../headers/functions_load.hpp"
 
 using namespace std;
-using namespace funcMain;
-using namespace funcFile;
+using namespace funcPrincipal;
+using namespace funcArquivo;
 
-namespace funcClient
+namespace funcCliente
 {
-    void mostrarClientesContatos(vector<Cliente>& clientes, bool& registClient, int& numeroDeClientes,
-                                 void(registrarCliente)(vector<Cliente>&, bool&, int&))
-    {   
-        int op1, op2;
+    static void lerContato(string& contato)
+    {
+        int novoDDD;
+        int novoNumero;
 
+        wcout << L"Digite o número do DDD de contato: ";
+        lerNumero(novoDDD);
+
+        while(novoDDD > 99 || novoDDD < 11)
+        {
+            wcout << endl
+                  << L"DDD " << novoDDD << L" inválido!" << endl
+                  << L"Digite o número do DDD de contato: ";
+            lerNumero(novoDDD);
+        }
+
+        wcout << endl
+              << L"Número de contato: ";
+        lerNumero(novoNumero);
+
+        converterContato(contato, novoDDD, novoNumero);
+    }
+
+
+    bool perguntarNovoCliente(vector<Cliente>& clientes)
+    {
+        cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl;
+
+        if(confirmar())
+        {
+            system("cls");
+            registrarCliente(clientes);
+            return !clientes.empty();
+        }
+
+        return false;
+    }
+
+
+    void mostrarClientesContatos(vector<Cliente>& clientes)
+    {
         system("cls");
 
-        if(!registClient)
+        if(clientes.empty() && !perguntarNovoCliente(clientes))
         {
-            cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
-            }
-            else
-            {
-                cout << endl;
-                pressEnter();
-
-                system("cls");
-
-                return;
-            } 
+            return;
         }
 
         system("cls");
 
-        if(registClient)
-        {
-            cout << clainUnderlineBar();
+        cout << barraSublinhada();
 
-            for(int i = 0; i < clientes.size(); i++)
-            {
-                cout << "Nome: " << clientes[i].nome << endl
-                     << "Contato: " << clientes[i].contato << endl
-                     << endl;
-            }
+        for(int i = 0; i < clientes.size(); i++)
+        {
+            cout << "[" << i+1 << "] - ";
+            clientes[i].mostrarCliente();
+            cout << "      Contato: " << clientes[i].contato << endl
+                 << endl;
         }
 
-        cout << clainUnderlineBar();
-        pressEnter();
+        cout << barraSublinhada();
+        pressionarEnter();
 
         system("cls");
     }
 
 
-    void registrarCliente(vector<Cliente>& clientes, bool& regist, int& numeroDeClientes)
+    void registrarCliente(vector<Cliente>& clientes)
     {
-        int novoDDD;
-        int novoNumero;
         Cliente novoCliente("","");
 
         system("cls");
 
-        cout << clainUnderlineBar()
+        cout << barraSublinhada()
              << "Digite o nome do cliente (Ou digite '0' para cancelar): ";
-            getline(cin >> ws, novoCliente.nome);
-        
+        getline(cin >> ws, novoCliente.nome);
+
         if(novoCliente.nome == "0")
         {
-            cout << "Cancelando..." << endl
-                 << endl;
-        }
-        else
-        {
-            while(true)
-            {
-                cout << endl
-                     << clainUnderlineBar();
-                wcout << L"Digite o número do DDD de contato: ";
-                cin >> novoDDD;
-
-                if(novoDDD > 99 || novoDDD < 11)
-                {
-                    wcout << "DDD " << novoDDD << L" Inválido!";
-                }
-                else break;
-            }
-
-            wcout << endl
-                  << L"Número de contato: ";
-            cin >> novoNumero;
-
-            contactConversor(novoCliente.contato, novoDDD, novoNumero);
-            clientes.push_back(novoCliente);
-            regist = true;
-            numeroDeClientes += 1;
-
-            system("cls");
-
-            cout << clainUnderlineBar()
-                 << "Cliente " << clientes.back().nome << " registrado com sucesso!" << endl
-                 << endl;
+            cancelando();
+            return;
         }
 
-        salvarListaClientes(clientes, registClient, numeroDeClientes);
-        pressEnter();
-    
-        system("cls");
-    }
+        cout << endl
+             << barraSublinhada();
+        lerContato(novoCliente.contato);
 
-
-    void editarRegistroCliente(vector<Cliente>& clientes, bool& RegistClient, int& numeroDeClientes)
-    {   
-        int op1, op2, novoDDD, novoNumero;
+        clientes.push_back(novoCliente);
+        salvarListaClientes(clientes);
 
         system("cls");
 
-        if(!RegistClient)
-        {
-            cout << "Nenhum cliente registrado. Deseja registrar um novo cliente?" << endl
-                 << "[1] - Sim" << endl;
-          wcout << L"[2] - Não" << endl
-                << endl
-                << L"Escolha uma opção: ";
-            cin >> op1;
-
-            if(op1 == 1)
-            {
-                system("cls");
-                registrarCliente(clientes, registClient, numeroDeClientes);
-            }
-            else
-            {
-                cout << endl;
-                pressEnter();
-
-                system("cls");
-
-                return;
-            } 
-        }
-
-        system("cls");
-
-        if(registClient)
-        { 
-            while(true)
-            {
-                cout << clainUnderlineBar()
-                     << "Selecione um cliente para editar os dados:" << endl
-                     << clainUnderlineBar();
-
-                Cliente::mostrarListaClientes(clientes);
-
-                wcout << "[0] - Cancelar" << endl
-                      << endl
-                      << L"Escolha uma opção: ";
-                cin >> op1;
-
-                if(op1 < 0 || op1 > numeroDeClientes)
-                {
-                    system("cls");
-
-                    wcout << L"Opção inválida!" << endl;
-                }
-                else if(op1 == 0)
-                {
-                    system("cls");
-                    cout << "Retornando..." << endl
-                         << endl;
-                    pressEnter();
-                    return;
-                }
-                else
-                {
-                    op1--;
-                    break;
-                }
-            }
-
-            system("cls");
-
-            cout << "Editando dados do cliente " << clientes[op1].nome << endl
-                 << endl
-                 << "Escolha um dado para ser alterado:" << endl
-                 << endl
-                 << "[1] - Nome: " << clientes[op1].nome << endl
-                 << "[2] - Contato: " << clientes[op1].contato << endl
-                 << endl;
-            wcout << L"Selecione uma opção: ";
-            cin >> op2;
-
-            system("cls");
-
-            switch(op2)
-            {
-                case 1:
-                    cout << "Editando o nome do cliente " << clientes[op1].nome << endl
-                         << endl
-                         << "Insira um novo nome: ";
-                    getline(cin >> ws, clientes[op1].nome);
-
-                    system("cls");
-
-                    cout << "Nome do cliente " << clientes[op1].nome << " alterado com sucesso!" << endl
-                         << endl;
-                break;
-
-                case 2:
-                    while(true)
-                    {
-                        cout << "Editando o contato do cliente " << clientes[op1].contato << endl
-                             << endl;
-                        wcout << L"Digite o número do DDD de contato: ";
-                        cin >> novoDDD;
-
-                        if(novoDDD > 99 || novoDDD < 11)
-                        {
-                            wcout << "DDD " << novoDDD << L" Inválido!";
-                        }
-                        else break;
-                    }
-
-                    wcout << endl
-                          << L"Número de contato: ";
-                    cin >> novoNumero;
-
-                    contactConversor(clientes[op1].contato, novoDDD, novoNumero);
-
-                    system("cls");
-
-                    cout << "Contato do cliente " << clientes[op1].nome << " alterado com sucesso:" << endl;
-                break;
-
-                default:
-                    wcout << L"Opção inválida!" << endl;
-                break;
-            }
-        }
-
-        salvarListaClientes(clientes, registClient, numeroDeClientes);
-        pressEnter();
+        cout << barraSublinhada()
+             << "Cliente " << novoCliente.nome << " registrado com sucesso!" << endl
+             << endl;
+        pressionarEnter();
 
         system("cls");
     }
 
 
-    void excluirCliente(vector<Cliente>& clientes, bool& registClient, int& numeroDeClientes)
+    void editarRegistroCliente(vector<Cliente>& clientes)
     {
+        int ind1, ind2;
+
         system("cls");
 
-        int op1, op2;
-
-        if(!registClient)
+        if(clientes.empty() && !perguntarNovoCliente(clientes))
         {
-            cout << clainUnderlineBar()
-                 << "Nenhum registro de clientes foi encontrado!" << endl
-                 << endl;
+            return;
         }
-        else
-        {
-            cout << clainUnderlineBar();
-            wcout << L"Selecione um cliente para exclusão: " << endl;
-            cout << clainUnderlineBar();
 
-            for(int i = 0; i < clientes.size(); i++)
-            {
-                cout << "[" << i+1 << "] - " << clientes[i].nome << endl
-                     << "      " << clientes[i].contato << endl
+        system("cls");
+
+        cout << barraSublinhada()
+             << "Selecione um cliente para editar os dados:" << endl
+             << barraSublinhada();
+
+        Cliente::mostrarListaClientes(clientes);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind1);
+
+        if(!validarIndice(ind1, clientes.size()))
+        {
+            return;
+        }
+
+        Cliente& cliente = clientes[ind1];
+
+        system("cls");
+
+        cout << barraSublinhada()
+             << "Editando dados do cliente " << cliente.nome << endl
+             << "Selecione um dado para ser alterado:" << endl
+             << barraSublinhada()
+             << "[1] - Nome: " << cliente.nome << endl
+             << "[2] - Contato: " << cliente.contato << endl
+             << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind2);
+
+        system("cls");
+
+        switch(ind2)
+        {
+            case 1:
+                cout << "Editando o nome do cliente " << cliente.nome << endl
+                     << endl
+                     << "Insira um novo nome: ";
+                getline(cin >> ws, cliente.nome);
+
+                system("cls");
+
+                cout << "Nome do cliente " << cliente.nome << " alterado com sucesso!" << endl
                      << endl;
-            }
+            break;
 
-            cout << "[0] - Cancelar" << endl
-                 << endl
-                 << clainUnderlineBar();
-            wcout << L"Selecione uma opção: ";
+            case 2:
+                cout << "Editando o contato do cliente " << cliente.nome << endl
+                     << endl;
+                lerContato(cliente.contato);
 
-            cin >> op1;
-
-            if(op1 > 0 && op1 <= clientes.size())
-            {
                 system("cls");
-                op1--;
 
-                cout << clainUnderlineBar();
-                wcout << L"Tem certeza que deseja excluír o cliente "; cout << clientes[op1].nome << " e todos seus registros de vendas?" << endl
-                      << "[1] - Sim" << endl;
-                wcout << L"[2] - Não" << endl
-                      << endl
-                      << L"Selecione uma opção: ";
-                cin >> op2;
+                cout << "Contato do cliente " << cliente.nome << " alterado com sucesso!" << endl
+                     << endl;
+            break;
 
-                if(op2 == 1)
-                {
-                    string clienteDelNome = clientes[op1].nome;
+            case 0:
+                retornando();
+            return;
 
-                    clientes.erase(clientes.begin() + op1);
-                    numeroDeClientes--;
-
-                    Cliente::verificarVendas(clientes);
-                    salvarListaClientes(clientes, registClient, numeroDeClientes);
-                    salvarVendas(clientes, registClient, registSell);
-
-                    system("cls");
-
-                    cout << "Registros do cliente " << clienteDelNome << " Deletados com sucesso!" << endl
-                         << endl;
-                }
-            }
-            else if(op1 == 0)
-            {
-                system("cls");
-                    
-                wcout << L"Cancelando operação..." << endl
-                      << endl;
-            }
-            else
-            {
-                wcout << L"Opção inválida!" << endl
-                      <<  "Retornando..." << endl
-                      << endl;
-            }
+            default:
+                opcaoInvalida();
+            return;
         }
 
-        pressEnter();
+        salvarListaClientes(clientes);
+        pressionarEnter();
+
+        system("cls");
+    }
+
+
+    void excluirCliente(vector<Cliente>& clientes)
+    {
+        int ind1;
+
+        system("cls");
+
+        if(clientes.empty())
+        {
+            avisarSemRegistro("clientes");
+            return;
+        }
+
+        cout << barraSublinhada();
+        wcout << L"Selecione um cliente para exclusão:" << endl;
+        cout << barraSublinhada();
+
+        Cliente::mostrarListaClientes(clientes);
+
+        cout << "[0] - Cancelar" << endl
+             << barraSublinhada();
+        wcout << L"Selecione uma opção: ";
+        lerNumero(ind1);
+
+        if(!validarIndice(ind1, clientes.size()))
+        {
+            return;
+        }
+
+        system("cls");
+
+        cout << barraSublinhada();
+        wcout << L"Tem certeza que deseja excluir o cliente "; cout << clientes[ind1].nome << " e todos seus registros de vendas?" << endl;
+
+        if(!confirmar())
+        {
+            return;
+        }
+
+        system("cls");
+
+        cout << "Registros do cliente " << clientes[ind1].nome; wcout << L" excluídos com sucesso!" << endl
+             << endl;
+
+        clientes.erase(clientes.begin() + ind1);
+        salvarListaClientes(clientes);
+        salvarVendas(clientes);
+
+        pressionarEnter();
 
         system("cls");
     }
